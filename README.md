@@ -2,7 +2,7 @@
 
 **Turn scanned books into editable, illustrated documents on your own computer.**
 
-**[Download Windows x64 (.exe)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.0/Shuye-OCR-1.1.0-Windows-x64.exe)　·　[Download Mac Apple silicon (.dmg)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.0/Shuye-OCR-1.1.0-Mac-arm64.dmg)**
+**[Download Windows x64 (.exe)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Windows-x64.exe)　·　[Download Mac Apple silicon (.dmg)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Mac-arm64.dmg)**
 
 [English guide](#getting-started) · [简体中文说明](#中文说明) · [Release notes](https://github.com/tongyawhuei/shuye-ocr/releases/latest)
 
@@ -44,6 +44,8 @@ Run `.reader/bin/python test_shuye.py` on macOS or `.reader\Scripts\python.exe t
 ## From PDF to book
 
 - **Import PDFs** accepts multiple unlocked PDFs up to 5 GB each. Try a few representative pages first, such as `1-3,8`. Counting starts at the first PDF page. A blank range processes the whole book.
+- **Cancel job** stops active OCR and keeps completed pages. **Resume** skips them. **Delete job** moves a stopped job and exports to `library/已删除任务/`. To restore, stop the service and move the job folder back into the library.
+- After five minutes without log or review output, or twenty minutes per engine call, Shuye retries the first unfinished page once. A second timeout leaves the job resumable and releases the queue.
 - **Compare** reads each page twice. **Quick read** uses MinerU only. For traditional vertical text, try rightmost column first for the second reading. Batches contain up to four pages. Pause takes effect after the current batch.
 - **Review** against the scan. Both engines can make the same mistake. Differences ignore punctuation. Check captions, small annotations, numbers, names and reading order manually. The language button changes the interface and export headings, not the source text.
 - **Save changes**, then export again. Keep each figure marker such as `〔Fig. 1〕` exactly once. Word embeds recovered images. Keep Markdown with its figures folder. TXT retains text and markers. The bundle includes a JSON review list. Automatic exports are unreviewed drafts.
@@ -60,7 +62,7 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 **书页研读可以在自己的电脑上把扫描书整理成可编辑、带插图的文档。**
 
-**[下载 Windows x64 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.0/Shuye-OCR-1.1.0-Windows-x64.exe)　·　[下载苹果芯片 Mac 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.0/Shuye-OCR-1.1.0-Mac-arm64.dmg)**
+**[下载 Windows x64 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Windows-x64.exe)　·　[下载苹果芯片 Mac 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Mac-arm64.dmg)**
 
 [版本说明](https://github.com/tongyawhuei/shuye-ocr/releases/latest) · [返回英文说明](#shuye-ocr)
 
@@ -102,6 +104,8 @@ Mac 已验证双引擎识别、导出和重启。Windows 自动测试已验证�
 ### 从扫描书到图文稿
 
 - **导入扫描书**支持多选未加密的 PDF，每本上限 5 GB。建议先试几页，例如 `1-3,8`。从 PDF 第一页起算，留空识别全书。
+- **取消任务**会中止识别并保留完整页，点**继续**可从未完成页接着做。**删除任务**把已停止的任务及导出稿移入 `library/已删除任务/`。如需恢复，停止服务后将对应文件夹移回书库。
+- 连续 5 分钟没有日志或复核输出，或单次引擎调用达到 20 分钟，平台会自动单页重试一次。再次超时则保留进度，让下一项任务继续。
 - **双引擎复核**让两个引擎独立识别，单引擎快读只使用 MinerU。古籍竖排可将复核稿设为从右栏开始。每批最多四页，暂停在当前批次完成后生效。
 - **校对**时请对照原图。两套引擎可能同时读错，差异比较也不含标点。图注、夹注、数字、药名、剂量和阅读顺序要另行核实。切换语言会改变界面和导出页标题，保留书籍原文。
 - **保存修改**后重新导出。每个插图标记如 `〔Fig. 1〕` 应保留一次。Word 内嵌提取到的图片，Markdown 需与 figures 文件夹放在一起。TXT 保留文字和插图标记。整套下载包含 JSON 校对清单。自动导出的初稿仍需人工校对。

@@ -216,18 +216,84 @@ def primary(page, z, sub, im):
     return "\n\n".join(lines), figs, omitted, warn
 
 
+IDLE_LIMIT = 300
+HARD_LIMIT = 1200
+
+
+class Cancelled(Exception):
+    pass
+
+
+def stop_process(proc):
+    import signal
+
+    if proc.poll() is not None:
+        return
+    if os.name == "nt":
+        try:
+            subprocess.run(
+                ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                creationflags=subprocess.CREATE_NO_WINDOW,
+                timeout=8,
+                check=True,
+            )
+        except (OSError, subprocess.SubprocessError):
+            proc.kill()
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+            try:
+                proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                pass
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    proc.wait(timeout=10)
+
+
+def check_cancel(d):
+    if read(d / "job.json")["status"] == "cancelling":
+        raise Cancelled()
+
+
 def run(args, tmp, log):
+    d = Path(log).parent
+    check_cancel(d)
     with open(log, "ab") as f:
-        subprocess.run(
+        proc = subprocess.Popen(
             list(map(str, args)),
             stdout=f,
             stderr=f,
-            check=True,
-            timeout=3600,
-            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
             env=env,
             cwd=tmp,
+            start_new_session=os.name != "nt",
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
+        start = active = time.monotonic()
+        marker = None
+        try:
+            while proc.poll() is None:
+                check_cancel(d)
+                now = time.monotonic()
+                counts = (
+                    os.fstat(f.fileno()).st_size,
+                    tuple(
+                        sorted(
+                            (p.name, p.stat().st_size) for p in Path(tmp).glob("*.json")
+                        )
+                    ),
+                )
+                if counts != marker:
+                    marker = counts
+                    active = now
+                if now - active > IDLE_LIMIT or now - start > HARD_LIMIT:
+                    raise subprocess.TimeoutExpired(args, now - start)
+                time.sleep(0.35)
+            if proc.returncode:
+                raise subprocess.CalledProcessError(proc.returncode, args)
+        finally:
+            stop_process(proc)
 
 
 def batch(d, j, nums):
@@ -446,74 +512,152 @@ def export(d, lang=None):
         dump(d / "job.json", j)
 
 
+LOG_NAME = "run.log"
+
+
 def jobs():
+    items = []
     with lock:
-        return sorted(
-            [read(p) for p in DATA.glob("*/job.json")], key=lambda j: j["created"]
-        )
+        for p in DATA.glob("*/job.json"):
+            try:
+                j = read(p)
+                if (
+                    j.get("id") == p.parent.name
+                    and re.fullmatch("[0-9a-f]{16}", j["id"])
+                    and not p.parent.is_symlink()
+                ):
+                    items.append(j)
+            except (OSError, ValueError, AttributeError):
+                continue
+    return sorted(items, key=lambda j: j.get("created", 0))
+
+
+def control(d, action):
+    with lock:
+        p = d / "job.json"
+        j = read(p)
+        status = j["status"]
+        if action == "/delete":
+            if status not in ("done", "cancelled", "paused", "error"):
+                return {"busy": True}
+            trash = DATA / "已删除任务"
+            trash.mkdir(exist_ok=True)
+            if trash.is_symlink() or d.is_symlink():
+                raise ValueError("Invalid folder")
+            d.rename(trash / d.name)
+            return {"deleted": True}
+        if status in ("running", "pausing", "queued", "paused", "error"):
+            j.update(
+                status="cancelling"
+                if status in ("running", "pausing")
+                else "cancelled",
+                msg="",
+            )
+            dump(p, j)
+        return j
+
+
+def process_job(d):
+    p = d / "job.json"
+    retry = False
+    while True:
+        with lock:
+            j = read(p)
+            check_cancel(d)
+            completed = set(j["done"])
+            todo = [n for n in j["pages"] if n not in completed]
+            if not todo:
+                export(d)
+                j = read(p)
+                j.update(status="done", msg="")
+                dump(p, j)
+                return
+            if j["status"] == "pausing":
+                j.update(status="paused", msg="")
+                dump(p, j)
+                return
+            nums = todo[: 1 if retry else 4]
+            j["msg"] = (
+                "超时后自动重试 PDF 页 " if retry else "正在处理 PDF 页 "
+            ) + ", ".join(map(str, nums))
+            dump(p, j)
+        try:
+            batch(d, j, nums)
+            retry = False
+        except subprocess.TimeoutExpired:
+            if retry:
+                raise
+            retry = True
+            with open(d / LOG_NAME, "a", encoding="utf8") as f:
+                print("OCR timeout. Retrying one page:", nums[0], file=f)
+
+
+def run_next():
+    import traceback
+
+    with lock:
+        j = next((j for j in jobs() if j["status"] == "queued"), None)
+        if not j:
+            return False
+        d = DATA / j["id"]
+        p = d / "job.json"
+        j.update(status="running", msg="")
+        dump(p, j)
+    try:
+        process_job(d)
+    except Exception as exc:
+        with lock:
+            if not p.is_file():
+                return True
+            j = read(p)
+            if j["status"] == "cancelling" or isinstance(exc, Cancelled):
+                j.update(status="cancelled", msg="")
+            else:
+                msg = (
+                    "识别超时，自动重试仍未完成。请点继续。"
+                    if isinstance(exc, subprocess.TimeoutExpired)
+                    else "处理未完成，请检查模型、文件和空间，再点继续。详见任务目录运行日志。"
+                )
+                j.update(status="error", msg=msg)
+                try:
+                    with open(d / LOG_NAME, "a", encoding="utf8") as f:
+                        traceback.print_exc(file=f)
+                except OSError:
+                    pass
+            dump(p, j)
+    return True
 
 
 def worker():
     while True:
-        with lock:
-            j = next((j for j in jobs() if j["status"] == "queued"), None)
-            if j:
-                d = DATA / j["id"]
-                p = d / "job.json"
-                j["status"] = "running"
-                j["msg"] = ""
-                dump(p, j)
-        if not j:
-            time.sleep(0.5)
-            continue
         try:
-            while True:
-                with lock:
-                    j = read(p)
-                    completed = set(j["done"])
-                    todo = [n for n in j["pages"] if n not in completed]
-                    if not todo:
-                        break
-                    if j["status"] == "pausing":
-                        j["status"] = "paused"
-                        j["msg"] = ""
-                        dump(p, j)
-                        break
-                    batchids = todo[:4]
-                    j["msg"] = "正在处理 PDF 页 " + ", ".join(map(str, batchids))
-                    dump(p, j)
-                batch(d, j, batchids)
-            if not todo:
-                with lock:
-                    export(d)
-                    j = read(p)
-                    j["status"] = "done"
-                    j["msg"] = ""
-                    dump(p, j)
-        except Exception as exc:
+            if run_next():
+                continue
+        except Exception:
             import traceback
 
-            with open(d / "run.log", "a", encoding="utf8") as f:
-                traceback.print_exc(file=f)
-            with lock:
-                j = read(p)
-                j["status"] = "error"
-                j["msg"] = (
-                    "处理未完成，请检查模型、文件和空间，再点继续。详见任务目录 run.log。"
-                )
-                dump(p, j)
+            traceback.print_exc()
+        time.sleep(0.5)
 
 
 def recover():
     for j in jobs():
         d = DATA / j["id"]
-        if j["status"] in ["running", "pausing", "queued", "error"]:
-            j["done"] = [n for n in j["pages"] if (d / str(n) / "page.json").exists()]
-            for n in j["done"]:
-                if str(n) not in j["flags"]:
-                    r = read(d / str(n) / "page.json")
-                    j["flags"][str(n)] = len(r["diff"]) + len(r["warn"]) + len(r["low"])
-            if j["status"] != "error":
-                j["status"] = "paused"
-                j["msg"] = "中断后已保留完整页，点继续接着做"
-            dump(d / "job.json", j)
+        if j["status"] in ("running", "pausing", "cancelling", "queued", "error"):
+            try:
+                j["done"] = [
+                    n for n in j["pages"] if (d / str(n) / "page.json").exists()
+                ]
+                for n in j["done"]:
+                    if str(n) not in j["flags"]:
+                        r = read(d / str(n) / "page.json")
+                        j["flags"][str(n)] = (
+                            len(r["diff"]) + len(r["warn"]) + len(r["low"])
+                        )
+                if j["status"] == "cancelling":
+                    j.update(status="cancelled", msg="")
+                elif j["status"] in ("running", "pausing"):
+                    j.update(status="paused", msg="中断后已保留完整页，点继续接着做")
+                dump(d / "job.json", j)
+            except (OSError, ValueError, KeyError):
+                continue

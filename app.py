@@ -160,7 +160,10 @@ class Handler(http.BaseHTTPRequestHandler):
             )
         if a == "/quit" and os.getenv("SHUYE_DESKTOP") == "1":
             with lock:
-                if any(j["status"] in ("queued", "running", "pausing") for j in jobs()):
+                if any(
+                    j["status"] in ("queued", "running", "pausing", "cancelling")
+                    for j in jobs()
+                ):
                     return self.send({"busy": True})
                 self.send({"busy": False})
                 threading.Thread(target=self.server.shutdown, daemon=True).start()
@@ -169,6 +172,8 @@ class Handler(http.BaseHTTPRequestHandler):
             reveal(DATA)
             return self.send({})
         d, j = job(v)
+        if a in ("/cancel", "/delete"):
+            return self.send(control(d, a))
         n = int(v.get("page", 0))
         if a in ("/page", "/edit"):
             if n not in j["done"]:
@@ -189,7 +194,7 @@ class Handler(http.BaseHTTPRequestHandler):
             j = read(d / "job.json")
             if a == "/pause" and j["status"] in ["queued", "running"]:
                 j["status"] = "paused" if j["status"] == "queued" else "pausing"
-            elif a == "/resume" and j["status"] in ["error", "paused"]:
+            elif a == "/resume" and j["status"] in ["error", "paused", "cancelled"]:
                 j.update(status="queued", msg="")
             else:
                 raise ValueError("任务状态已变化，请刷新")

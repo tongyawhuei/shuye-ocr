@@ -44,10 +44,23 @@ jobs:
         with:
           path: packages
           merge-multiple: true
-      - name: Create draft with verified packages
+      - name: Publish verified packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd packages
           sha256sum *.dmg *.exe > SHA256SUMS.txt
-          gh release create v1.1.0 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Shuye OCR v1.1.0 · 书页研读" --notes "Desktop installers / 桌面安装包" *.dmg *.exe SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          **English**
+
+          Cancel and resume OCR, move stopped jobs to a recovery folder, and automatically retry stalled recognition. A missing job directory no longer stops the queue.
+
+          Download the .exe for Windows x64 or .dmg for Apple silicon Macs (macOS 14+). Python is included. No terminal required. Stay online for the first model download (several GB). Back up your library before upgrading. Unsigned builds without Apple notarization. Windows installation and export are tested automatically, full OCR on Windows remains unverified.
+
+          **中文**
+
+          新增取消与继续、可找回的任务删除、超时自动重试。任务目录被移走后，队列仍能继续。
+
+          Windows x64 下载 .exe，苹果芯片 Mac（macOS 14 以上）下载 .dmg。内置 Python，无需打开终端。首次启动需要联网下载数 GB 模型。更新前请备份书库。安装包无发布者签名及苹果公证。Windows 已做安装与导出自动测试，完整识别尚未实机验证。
+          EOF
+          gh release create v1.1.1 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Shuye OCR v1.1.1 · 书页研读" --notes-file "$RUNNER_TEMP/notes.md" *.dmg *.exe SHA256SUMS.txt

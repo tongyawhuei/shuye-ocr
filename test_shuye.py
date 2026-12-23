@@ -67,6 +67,87 @@ class ShuyeTests(unittest.TestCase):
                 )
             self.assertEqual(len(list(d.glob("export_*"))), 2)
 
+    def test_queue(self):
+        from unittest.mock import patch
+        import subprocess, sys
+
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["SHUYE_DATA"] = tmp
+            import engine as e
+
+            root = Path(tmp)
+
+            def add(n):
+                d = root / f"{n:016x}"
+                d.mkdir()
+                e.dump(
+                    d / "job.json",
+                    dict(
+                        id=d.name,
+                        status="queued",
+                        created=n,
+                        pages=[1, 2],
+                        done=[],
+                        flags={},
+                    ),
+                )
+                return d
+
+            with patch.object(e, "DATA", root):
+                d = add(1)
+                self.assertTrue(e.control(d, "/delete")["busy"])
+                self.assertEqual(e.control(d, "/cancel")["status"], "cancelled")
+                self.assertTrue(e.control(d, "/delete")["deleted"])
+                self.assertTrue((root / "已删除任务" / d.name / "job.json").exists())
+                self.assertFalse(e.jobs())
+                d = add(2)
+                with patch.object(e, "IDLE_LIMIT", 0.1):
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        e.run(
+                            [sys.executable, "-c", "import time; time.sleep(30)"],
+                            d,
+                            d / "test.log",
+                        )
+
+                def cancel(d, j, nums):
+                    e.control(d, "/cancel")
+                    e.check_cancel(d)
+
+                with patch.object(e, "batch", cancel):
+                    e.run_next()
+                self.assertEqual(e.jobs()[0]["status"], "cancelled")
+                d = add(3)
+
+                def moved(d, j, nums):
+                    d.rename(root / "moved")
+                    raise FileNotFoundError()
+
+                with patch.object(e, "batch", moved):
+                    e.run_next()
+                d = add(4)
+                with patch.object(
+                    e, "batch", side_effect=subprocess.TimeoutExpired("OCR", 1)
+                ) as b:
+                    e.run_next()
+                    self.assertEqual(
+                        [c.args[2] for c in b.call_args_list], [[1, 2], [1]]
+                    )
+                self.assertEqual(e.jobs()[-1]["status"], "error")
+                d = add(5)
+                calls = []
+
+                def transient(d, j, nums):
+                    calls.append(nums)
+                    if len(calls) == 1:
+                        raise subprocess.TimeoutExpired("OCR", 1)
+                    j["done"].extend(nums)
+                    e.dump(d / "job.json", j)
+
+                with patch.object(e, "batch", transient), patch.object(e, "export"):
+                    e.run_next()
+                self.assertEqual(calls, [[1, 2], [1], [2]])
+                self.assertEqual(e.jobs()[-1]["status"], "done")
+
 
 if __name__ == "__main__":
     unittest.main()

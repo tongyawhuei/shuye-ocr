@@ -55,7 +55,7 @@
             <h2 id="title"></h2>
             <div id="state"></div>
           </div>
-          <div class="buttons"><button id="pause">暂停</button><button id="folder">打开目录 ↗</button><button class="primary" id="export">导出书稿</button></div>
+          <div class="buttons"><button id="pause">暂停</button><button id="cancelJob">取消任务</button><button id="deleteJob">删除任务</button><button id="folder">打开目录 ↗</button><button class="primary" id="export">导出书稿</button></div>
         </div>
         <progress id="progress"></progress>
         <div id="exports"></div>
@@ -128,7 +128,7 @@
       </p>
       <p>插图标记可随文字移动，请保留每个编号一次。文字修改后先保存，再导出新版。Word 内嵌原图，Markdown 请和插图目录一起使用。自动导出的第一版未经人工校勘。</p>
       <p>
-        运行中可关闭网页，电脑和本地服务须保持运行。暂停在当前批次完成后生效。服务重开后，点“继续”从未完成的页接着处理。每次导出保留旧版。删除任务前请先停止服务，备份后再移出对应任务目录。
+        运行中可关闭网页，电脑和本地服务须保持运行。暂停在当前批次完成后生效。服务重开后，点“继续”从未完成的页接着处理。每次导出保留旧版。取消会保留已完成页，可点继续。删除会将任务和导出稿移入书库的“已删除任务”文件夹。
       </p>
       <button id="close">知道了</button>
     </dialog>

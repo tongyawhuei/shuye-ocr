@@ -1,6 +1,6 @@
 const lang = localStorage.getItem("shuye.language") === "zh" ? "zh" : "en";
 const tr = (zh, en) => (lang === "en" ? en : zh);
-const labels = {
+const labels = {取消任务:"Cancel job",删除任务:"Delete job",
   "书页研读 · 本地电子书识别与整理": "Shuye OCR · Local book digitization",
   书页研读: "Shuye OCR",
   本地电子书识别与整理: "Local book digitization",
@@ -57,8 +57,8 @@ const labels = {
     "MinerU reads paragraphs and figures. PaddleOCR reads the page independently. Click a difference to locate it in the draft. Comparison ignores punctuation and cannot catch shared mistakes. Check names, doses, annotations and page breaks yourself.",
   "插图标记可随文字移动，请保留每个编号一次。文字修改后先保存，再导出新版。Word 内嵌原图，Markdown 请和插图目录一起使用。自动导出的第一版未经人工校勘。":
     "Keep each figure marker exactly once. Move it with the relevant paragraph. Save changes before exporting again. Word embeds figures. Keep Markdown next to the figures folder. The first export is an unreviewed draft.",
-  "运行中可关闭网页，电脑和本地服务须保持运行。暂停在当前批次完成后生效。服务重开后，点“继续”从未完成的页接着处理。每次导出保留旧版。删除任务前请先停止服务，备份后再移出对应任务目录。":
-    "Keep the computer awake and the server running. You may close the browser. Pause takes effect after the current batch. After restarting, select Resume. Earlier exports remain available. To remove a job, stop the server, back it up and move its folder out of the library.",
+  "运行中可关闭网页，电脑和本地服务须保持运行。暂停在当前批次完成后生效。服务重开后，点“继续”从未完成的页接着处理。每次导出保留旧版。取消会保留已完成页，可点继续。删除会将任务和导出稿移入书库的“已删除任务”文件夹。":
+    "Keep the computer awake and the server running. You may close the browser. Pause takes effect after the current batch. After restarting, select Resume. Earlier exports remain available. Cancel keeps completed pages for Resume. Delete moves the job and exports into 已删除任务 in the library.",
   知道了: "Got it",
   按书名查找: "Search by title",
   页码: "Page",
@@ -68,6 +68,9 @@ const labels = {
   "例如 1-8,12,16-20": "e.g. 1-8,12,16-20",
 };
 const notices = {
+  "超时后自动重试 PDF 页 ":"Timeout. Retrying PDF page ",
+  "识别超时，自动重试仍未完成。请点继续。":"Retry timed out. Select Resume to try again.",
+  "处理未完成，请检查模型、文件和空间，再点继续。详见任务目录运行日志。":"Check models, files, disk space and run.log before resuming.",
   请先选择一本书: "Choose a book first",
   仅接受本机页面: "Local requests only",
   暂无导出: "No exports yet",
@@ -152,7 +155,8 @@ let jobs = [],
   timer,
   reloading = false,
   editing = false;
-const statusText = {
+const statusText={
+  cancelled:tr("已取消","Cancelled"), cancelling:tr("正在取消","Cancelling"),
   queued: tr("排队中", "Queued"),
   running: tr("识别中", "Reading"),
   paused: tr("已暂停", "Paused"),
@@ -289,7 +293,9 @@ function state() {
   ]
     .filter(Boolean)
     .join("　");
-  $("pause").hidden = j.status === "done";
+  $("cancelJob").hidden=!["running","pausing","queued","paused","error"].includes(j.status);
+  $("deleteJob").hidden=!["cancelled","done","error","paused"].includes(j.status);
+  $("pause").hidden=["done","cancelling"].includes(j.status);
   $("pause").disabled = j.status === "pausing";
   $("pause").textContent = ["queued", "running", "pausing"].includes(j.status)
     ? tr("暂停", "Pause")
@@ -507,9 +513,28 @@ $("less").onclick = () => scale(zoom - 0.25);
 $("fit").onclick = () => scale(1);
 $("lib").onclick = () => api("library");
 $("folder").onclick = () => api("folder", { id });
+async function jobAction(action){
+  const target=current();
+  if(!target || editing) return;
+  const del=action==="delete";
+  if(del && dirty) return toast(tr("请先保存当前修改","Save edits first."));
+  const promptText=del?tr("把此任务、书库副本和导出稿移到书库的「已删除任务」？原始文件不受影响。","Move this job, its library copy and exports to 已删除任务? The original file stays in place."):tr("取消识别？已完成的页面会保留，稍后可以继续。","Cancel recognition? Completed pages are kept for Resume.");
+  if(!confirm(target.name+"\n"+promptText))return;
+  const result=await api(action,{id:target.id});
+  if(result.busy)toast(tr("请先取消并等待任务停止","Cancel and wait for the job to stop first."));
+  if(result.deleted && id===target.id){
+    id="";seq++;rec=null;changed(false);
+    $("desk").hidden=true;$("start").hidden=false;
+    toast(tr("已移至书库的「已删除任务」","Moved to 已删除任务 in the library."));
+  }
+  while(reloading)await new Promise(resolve=>setTimeout(resolve,60));
+  await refresh();
+}
+$("cancelJob").onclick=()=>jobAction("cancel");
+$("deleteJob").onclick=()=>jobAction("delete");
 $("pause").onclick = async () => {
   await api(
-    ["paused", "error"].includes(current().status) ? "resume" : "pause",
+    ["paused", "error","cancelled"].includes(current().status) ? "resume" : "pause",
     { id },
   );
   await refresh();

@@ -1,6 +1,6 @@
 Unicode True
 Name "Shuye OCR"
-OutFile "dist\Shuye-OCR-1.1.0-Windows-x64.exe"
+OutFile "dist\Shuye-OCR-1.1.1-Windows-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Shuye OCR"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -15,7 +15,7 @@ Section
   CreateShortCut "$DESKTOP\Shuye OCR.lnk" "$INSTDIR\python\pythonw.exe" '-I "$INSTDIR\desktop.py"'
   CreateShortCut "$SMPROGRAMS\Shuye OCR.lnk" "$INSTDIR\python\pythonw.exe" '-I "$INSTDIR\desktop.py"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShuyeOCR" "DisplayName" "Shuye OCR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShuyeOCR" "DisplayVersion" "1.1.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShuyeOCR" "DisplayVersion" "1.1.1"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShuyeOCR" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   IfSilent skipLaunch
   Exec '"$INSTDIR\python\pythonw.exe" -I "$INSTDIR\desktop.py"'

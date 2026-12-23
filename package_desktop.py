@@ -89,8 +89,8 @@ exec "$PWD/python/bin/python3.12" -I -B "$PWD/desktop.py"
                     CFBundleName="Shuye OCR",
                     CFBundleIdentifier="io.github.tongyawhuei.shuye",
                     CFBundleExecutable="Shuye",
-                    CFBundleVersion="110",
-                    CFBundleShortVersionString="1.1.0",
+                    CFBundleVersion="111",
+                    CFBundleShortVersionString="1.1.1",
                     CFBundlePackageType="APPL",
                     LSMinimumSystemVersion="14.0",
                     LSUIElement=True,
@@ -109,7 +109,7 @@ exec "$PWD/python/bin/python3.12" -I -B "$PWD/desktop.py"
             BUILD / "image",
             "-format",
             "UDZO",
-            DIST / "Shuye-OCR-1.1.0-Mac-arm64.dmg",
+            DIST / "Shuye-OCR-1.1.1-Mac-arm64.dmg",
         )
 
 
