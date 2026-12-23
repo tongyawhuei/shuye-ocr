@@ -13,8 +13,9 @@ DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
 kit = Path(sys.executable).parent / (
     "mineru-kit.exe" if os.name == "nt" else "mineru-kit"
 )
-pp = B / ".check" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-if not (B / ".dual-ready").is_file():
+WORK = Path(os.getenv("SHUYE_WORK", B))
+pp = WORK / ".check" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+if not (WORK / ".dual-ready").is_file():
     pp = B / ".not-ready"
 env = dict(
     os.environ,
@@ -223,6 +224,7 @@ def run(args, tmp, log):
             stderr=f,
             check=True,
             timeout=3600,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
             env=env,
             cwd=tmp,
         )

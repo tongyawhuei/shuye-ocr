@@ -245,6 +245,7 @@ async function refresh() {
   reloading = true;
   try {
     let r = await api("list");
+    $("quit").hidden=!r.desktop;
     jobs = r.jobs;
     $("health").textContent = r.dual
       ? tr("双引擎就绪　·　本机运行", "Two engines · Local")
@@ -606,3 +607,11 @@ setInterval(() => {
       );
     });
 }, 3500);
+
+$("quit").textContent=tr("退出","Quit");
+$("quit").onclick=async()=>{
+ if(!guard()||!confirm(tr("退出本机服务？请先保存其他标签页的修改。","Stop Shuye? Save changes in other tabs first.")))return;
+ if((await api("quit")).busy)return toast(tr("请先暂停任务并等待本批结束","Pause jobs and wait for the current batch to finish."));
+ dirty=false;
+ document.body.textContent=tr("服务已退出，可以关闭本页。","Shuye is closed. You can close this tab.");
+};

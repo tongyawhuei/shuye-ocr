@@ -1,10 +1,17 @@
-import sys, os, subprocess, venv
+import sys, os, subprocess, venv, json
 from pathlib import Path
 
 B = Path(__file__).resolve().parent
 if sys.version_info[:2] != (3, 12):
     raise SystemExit("Install 64-bit Python 3.12 first. / 请先安装 64 位 Python 3.12。")
+root = B
+B = Path(os.environ.get("SHUYE_WORK", B))
 os.chdir(B)
+
+
+def step(label):
+    if "SHUYE_WORK" in os.environ:
+        (B / "step.txt").write_text(label, encoding="utf8")
 
 
 def install(name, *packages):
@@ -16,6 +23,7 @@ def install(name, *packages):
 
 
 backend = "onnx" if os.name == "nt" else "torch"
+step("1 / 4 · Installing the reader · 安装主识别引擎")
 p = install(
     ".reader",
     "mineru==4.2.1" if os.name == "nt" else "mineru[torch]==4.2.1",
@@ -32,12 +40,13 @@ state.mkdir(exist_ok=True)
 if not (state / "config.yaml").exists():
     (state / "config.yaml").write_text(
         "model:\n  base_dir: "
-        + str(state / "models").replace(chr(92), "/")
+        + json.dumps((state / "models").as_posix(), ensure_ascii=False)
         + "\n  small_backend: "
         + backend
         + "\n  vlm:\n    engine: llama-cpp\n    max_concurrency: 1\n",
         encoding="utf8",
     )
+step("2 / 4 · Downloading and checking models · 下载并校验模型")
 for act in ("download", "verify"):
     subprocess.run(
         [
@@ -54,7 +63,9 @@ for act in ("download", "verify"):
         check=True,
     )
 print("Installing the second engine. / 主引擎已安装。正在准备第二引擎。")
+step("3 / 4 · Installing the second reader · 安装复核引擎")
 q = install(".check", "paddleocr==3.7.0", "paddlepaddle==3.3.1")
-subprocess.run([q, "secondary.py", "--setup"], check=True)
+step("4 / 4 · Preparing verification models · 准备复核模型")
+subprocess.run([q, root / "secondary.py", "--setup"], check=True)
 (B / ".dual-ready").touch()
 print("Ready. Run Start to open Shuye. / 安装完成，请运行启动文件。")

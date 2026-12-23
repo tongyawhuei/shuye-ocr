@@ -2,11 +2,22 @@
 
 **Turn scanned books into editable, illustrated documents on your own computer.**
 
-[English guide](#getting-started) · [简体中文说明](#中文说明) · [Download ZIP](https://github.com/tongyawhuei/shuye-ocr/archive/refs/heads/main.zip)
+[English guide](#getting-started) · [简体中文说明](#中文说明) · [Download installers](https://github.com/tongyawhuei/shuye-ocr/releases/latest)
 
 Shuye puts a scanned page beside an editable draft. MinerU reconstructs the page layout, while optional PaddleOCR supplies an independent reading. Click a difference to jump to the text, check the scan, and save a correction. Recognition runs locally without an API key or per-page cloud charges.
 
 ## Getting started
+
+**Choose the installer for your computer under [Releases → Assets](https://github.com/tongyawhuei/shuye-ocr/releases/latest). No separate Python installation or terminal window is needed.** The two source code archives are for developers.
+
+- **Windows x64** — Open the EXE. It installs for the current user and launches automatically. Use the desktop shortcut next time.
+- **Mac with Apple silicon (macOS 14+)** — Open the DMG, drag Shuye OCR into Applications, then launch it from there. Intel Macs are not supported by this installer.
+
+The first launch opens a progress page in your browser. Stay online while several GB of OCR components and models download. If setup stops, check your network and free space, then choose Retry. The app opens your library automatically. Use **Quit** to stop the local service. Closing a tab leaves it running.
+
+These builds have no verified publisher signature or Apple notarization. Your OS may block them. Do not disable security protections. Desktop data lives under `%LOCALAPPDATA%\Shuye OCR\library` or `~/Library/Application Support/Shuye OCR/library`. The desktop app uses a separate library from the source edition. To migrate, quit both versions and copy a backup of the old library into an empty desktop library. Keep the originals until you verify your books.
+
+### Optional developer setup from source
 
 1. Install **64-bit Python 3.12** from [python.org](https://www.python.org/downloads/). On Windows, include the Python launcher. Extract the ZIP into a writable local folder outside any cloud sync directory.
 2. Run **Install** once with internet access. It creates two Python environments and downloads the OCR models separately. Allow several GB of free space plus room for your books. Keep the folder in place after installation.
@@ -38,11 +49,22 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 **书页研读可以在自己的电脑上把扫描书整理成可编辑、带插图的文档。**
 
-[下载双语源码包](https://github.com/tongyawhuei/shuye-ocr/archive/refs/heads/main.zip) · [返回英文说明](#shuye-ocr)
+[下载双语安装包](https://github.com/tongyawhuei/shuye-ocr/releases/latest) · [返回英文说明](#shuye-ocr)
 
 左边看原书，右边改文字。MinerU 负责识别文字和版面，PaddleOCR 可以独立复读。点击差异即可定位到整理稿，对照原页修改。识别在本机运行，无需 API 密钥，也没有按页收取的云端识别费。
 
 ### 安装和启动
+
+**在[最新版本的 Assets 下载区](https://github.com/tongyawhuei/shuye-ocr/releases/latest)选择对应的安装包，无需另装 Python，也不用打开或保留终端窗口。** 普通用户请跳过两个 Source code 源码压缩包。
+
+- **Windows x64** 打开 EXE，安装后会自动启动，以后双击桌面图标。
+- **苹果芯片 Mac（macOS 14 及以上）** 打开 DMG，把书页研读拖入「应用程序」，再从那里双击打开。这个安装包不支持英特尔芯片的 Mac。
+
+首次打开会在浏览器显示安装进度，联网下载数 GB 的识别组件和模型后自动进入书库。中断时请检查网络和空间，点击「重新尝试」。点击「简体中文」切换语言。关闭网页后服务会继续运行，点击「退出」即可关闭后台服务。
+
+安装包暂无受信任的发布者签名和苹果公证，系统可能阻止运行。请勿关闭系统安全保护。桌面版书库位于 `%LOCALAPPDATA%\Shuye OCR\library` 或 `~/Library/Application Support/Shuye OCR/library`，与源码版分开。要迁移旧书库，请先退出两个版本，将旧书库备份复制到空的桌面版书库，核实后再处理原件。
+
+### 开发者可选的源码安装方式
 
 1. 从 [Python 官网](https://www.python.org/downloads/) 安装 **64 位 Python 3.12**。Windows 请一并安装 Python 启动器。将压缩包解压到可写的本地文件夹，避开云同步目录。
 2. 首次联网运行安装文件。程序会分别建立两套 Python 环境并下载识别模型。除书籍本身外，请另外预留数 GB 空间。装好后请保留原路径。

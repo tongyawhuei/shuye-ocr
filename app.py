@@ -151,8 +151,20 @@ class Handler(http.BaseHTTPRequestHandler):
         v = json.loads(self.rfile.read(length) or b"{}")
         if a == "/list":
             return self.send(
-                dict(jobs=jobs()[::-1], dual=pp.is_file(), primary=kit.is_file())
+                dict(
+                    desktop=os.getenv("SHUYE_DESKTOP") == "1",
+                    jobs=jobs()[::-1],
+                    dual=pp.is_file(),
+                    primary=kit.is_file(),
+                )
             )
+        if a == "/quit" and os.getenv("SHUYE_DESKTOP") == "1":
+            with lock:
+                if any(j["status"] in ("queued", "running", "pausing") for j in jobs()):
+                    return self.send({"busy": True})
+                self.send({"busy": False})
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+                return
         if a == "/library":
             reveal(DATA)
             return self.send({})
