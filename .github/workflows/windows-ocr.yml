@@ -1,0 +1,74 @@
+name: Windows v1.1.1 OCR verification
+on:
+  push:
+    branches: [codex/shuye-win-ocr-1224]
+permissions:
+  contents: read
+jobs:
+  ocr:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    env:
+      PYTHONUTF8: '1'
+      PIP_NO_CACHE_DIR: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+    steps:
+      - name: Verify and install released build
+        run: |
+          curl.exe -fsSL --retry 3 https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Windows-x64.exe -o setup.exe
+          if ((Get-FileHash setup.exe).Hash -ne 'd6d170a3ba946a9ebdd218c26036692db6427b782c61cdd29f12678055bbb3f7') { throw "Hash mismatch" }
+          $p = Start-Process .\setup.exe -ArgumentList '/S','/D=C:\Shuye' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Install failed" }
+          mkdir C:\TestData
+          "SHUYE_WORK=C:\TestData" >> $env:GITHUB_ENV
+          "SHUYE_DATA=C:\TestData\library" >> $env:GITHUB_ENV
+          "MINERU_HOME=C:\TestData\.state" >> $env:GITHUB_ENV
+          "C:\Shuye\python" >> $env:GITHUB_PATH
+      - name: Install both OCR engines and verify models
+        run: |
+          C:\Shuye\python\python.exe -I -u C:\Shuye\setup_local.py
+      - name: Read two image-only pages and check both transcripts and exports
+        run: |
+          curl.exe -fsSL --retry 3 https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf -o font.otf
+          if ($LASTEXITCODE) { exit 1 }
+          @'
+          import sys, io, re, zipfile
+          from pathlib import Path
+          from PIL import Image, ImageFont, ImageDraw
+          from docx import Document
+          sys.path.insert(0, r'C:\Shuye')
+          import engine as e
+          lines=['春天到了花园里的花开了','夜晚的天空有很多星星']
+          imgs=[]
+          font=ImageFont.truetype('font.otf',76)
+          for line in lines:
+              im=Image.new('RGB',(1400,1800),'white')
+              g=ImageDraw.Draw(im)
+              for i,t in enumerate([line,'山上有树河里有鱼','我们每天都在读书']):
+                  g.text((120,340+150*i),t,font=font,fill='black')
+              imgs.append(im)
+          path=Path('scan.pdf')
+          imgs[0].save(path,save_all=True,append_images=imgs[1:],resolution=160)
+          j=e.ingest(path,'Sample.pdf','','dual','auto')
+          d=e.DATA/j['id']
+          try:
+              e.process_job(d)
+          finally:
+              if (d/'run.log').exists(): print((d/'run.log').read_text(encoding='utf8',errors='replace')[-3000:])
+          j=e.read(d/'job.json')
+          assert j['done']==[1,2] and j['status']=='done'
+          norm=lambda s: re.sub(r'\s','',s)
+          for i,t in enumerate(lines,1):
+              r=e.read(d/str(i)/'page.json')
+              for key in ['text','other']:
+                  print(i,key,r[key])
+                  assert t in norm(r[key])
+          with zipfile.ZipFile(d/j['out']/'bundle.zip') as z:
+              assert z.testzip() is None
+              for ext in ['.txt','.md','.docx']:
+                  raw=z.read(next(f for f in z.namelist() if f.endswith(ext)))
+                  s=norm(''.join(p.text for p in Document(io.BytesIO(raw)).paragraphs) if ext=='.docx' else raw.decode('utf-8-sig'))
+                  assert s.index(lines[0])<s.index(lines[1])
+                  print(ext,'OK')
+          '@ | Set-Content -Encoding utf8 verify.py
+          C:\TestData\.reader\Scripts\python.exe -u verify.py
