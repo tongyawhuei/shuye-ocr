@@ -116,7 +116,7 @@ exec "$PWD/python/bin/python3.12" -I -B "$PWD/desktop.py"
 def test():
     root = DEST
     if WIN:
-        root = BUILD / "Installed Shuye"
+        root = BUILD / "InstalledShuye"
         run(next(DIST.glob("*.exe")), "/S", "/D=" + str(root))
     else:
         run("hdiutil", "verify", next(DIST.glob("*.dmg")))

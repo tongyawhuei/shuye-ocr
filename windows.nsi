@@ -7,8 +7,7 @@ SetCompressor /SOLID lzma
 AutoCloseWindow true
 Page instfiles
 UninstPage uninstConfirm
-UninstAutoCloseWindow true
-Page instfiles
+UninstPage instfiles
 Section
   SetOutPath "$INSTDIR"
   File /r "build\payload\*"
