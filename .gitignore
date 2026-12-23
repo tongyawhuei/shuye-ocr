@@ -1,0 +1,17 @@
+*
+!/.gitignore
+!/README*.md
+!/LICENSE
+!/app.py
+!/engine.py
+!/secondary.py
+!/start.py
+!/setup_local.py
+!/test_shuye.py
+!/ui.css
+!/ui.js
+!/index.html
+!/Install-Mac.command
+!/Start-Mac.command
+!/Start-Windows.bat
+!/Install-Windows.bat

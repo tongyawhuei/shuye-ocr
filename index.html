@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="session" content="SESSION_KEY" />
+    <title>书页研读 · 本地电子书识别与整理</title>
+    <link rel="stylesheet" href="/ui.css" />
+    <script defer src="/ui.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="50" height="50" viewBox="0 0 52 52" fill="none" stroke="#fff5db" stroke-width="1.5">
+          <rect x="2" y="2" width="48" height="48" rx="11" fill="#953e30" />
+          <path d="M9 14q9-2 17 3 8-5 17-3v23q-9-2-17 3-8-5-17-3zM26 17v23M13 20l9 2m-9 4 9 2m-9 4 9 2m8-12 9-2m-9 8 9-2m-9 8 9-2" />
+        </svg>
+        <div>书页研读<small>本地电子书识别与整理</small></div>
+      </div>
+      <button id="language" type="button">English</button>
+      <div id="health">正在连接本机</div>
+      <button id="lib">书库文件夹 ↗</button><button id="help">使用说明</button>
+    </header>
+    <main>
+      <aside>
+        <button class="primary" id="new">＋　导入扫描书</button>
+        <div class="row"><b>我的书库</b><span id="count"></span></div>
+        <input id="search" placeholder="按书名查找" type="search" />
+        <div id="list"></div>
+      </aside>
+      <article id="start">
+        <div class="kicker">卷 一　　书 稿 整 理</div>
+        <h1>把扫描书，读成可编辑的文字。</h1>
+        <p>整本或选页识别，保留插图和页码。原件只读，校对与导出都在本机完成。</p>
+        <div id="drop" tabindex="0" role="button">
+          <svg viewBox="0 0 350 126" width="300" fill="none" stroke="#406e60" stroke-width="1.4">
+            <path d="M5 105h340M35 92c20-12 44-20 52-51 22 6 27 42 49 49M202 88q32-16 55-68c7 1 36 63 62 68M232 78l56-40 48 57M16 91l30-26 20 9" opacity=".24" />
+            <path fill="#d8e1d5" d="M102 34l73 17 72-17 15 64-87 10-87-10z" />
+            <path fill="#fffdf6" d="M112 22q33-4 63 19 29-23 63-19l16 68q-41-5-79 13-38-18-79-13z" />
+            <path d="M175 41v62M120 38q26 0 45 13m-48-3q26 0 48 13m-50-3q26 0 50 13m-52-3q26 0 52 13m21-29q18-14 41-14m-41 24q18-14 43-14m-43 24q18-14 45-14m-45 24q18-14 47-14" />
+            <path fill="#a64532" stroke="none" d="M211 26l10-2 6 31-6-3-4 5z" />
+          </svg>
+          <b>拖入 PDF，或点此选书</b><span>可多选文件，按加入顺序逐本处理</span>
+        </div>
+        <div class="guide">
+          <div><b>01　版面识别</b>按页取字，分离页眉和插图</div>
+          <div><b>02　双引擎校对</b>对照原页，逐处查看文字差异</div>
+          <div><b>03　整理成书</b>输出 Word、纯文本和 Markdown</div>
+        </div>
+      </article>
+      <article id="desk" hidden>
+        <div class="row">
+          <div>
+            <h2 id="title"></h2>
+            <div id="state"></div>
+          </div>
+          <div class="buttons"><button id="pause">暂停</button><button id="folder">打开目录 ↗</button><button class="primary" id="export">导出书稿</button></div>
+        </div>
+        <progress id="progress"></progress>
+        <div id="exports"></div>
+        <div class="row pager">
+          <div class="buttons">
+            <button id="prev">‹ 上一页</button
+            ><select id="pages" aria-label="页码"></select
+            ><button id="next">下一页 ›</button><button id="review">下一待核页</button>
+          </div>
+          <span id="nums"></span>
+        </div>
+        <div class="pair">
+          <section>
+            <div class="bar">
+              <b>原书扫描</b>
+              <div class="buttons"><button id="less">−</button><button id="fit">适宽</button><button id="more">＋</button></div>
+            </div>
+            <div class="viewer" id="view"><img id="scan" alt="原书扫描页" /></div>
+          </section>
+          <section>
+            <div class="bar">
+              <select id="tab" aria-label="文字版本">
+                <option value="text">整理稿 · 可编辑</option>
+                <option value="base">主识别原稿</option>
+                <option value="other">复核引擎原稿</option>
+                <option value="omit">已分离页眉与页脚</option></select
+              ><button id="copy">复制本页</button>
+            </div>
+            <div id="pending">本页正在等待识别</div>
+            <div id="editor" hidden>
+              <textarea id="txt" spellcheck="false" aria-label="本页文字"></textarea>
+              <div class="row save">
+                <label><input type="checkbox" id="checked" /> 已核对本页</label><span id="dirty"></span><button id="save" class="primary">保存修改</button>
+              </div>
+              <div id="warnings"></div>
+              <div id="diff"></div>
+              <div id="figs"></div>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+    <input type="file" id="file" accept=".pdf,application/pdf" multiple hidden />
+    <dialog id="dialog">
+      <form id="options">
+        <h2>新建识别任务</h2>
+        <div id="files"></div>
+        <label>识别范围　<small>不填即整本，按 PDF 页序计数</small><input id="range" placeholder="例如 1-8,12,16-20" /></label
+        ><label
+          >识别方式<select id="mode">
+            <option value="dual">双引擎复核　MinerU ＋ PaddleOCR</option>
+            <option value="single">单引擎快读　MinerU</option>
+          </select></label
+        ><label
+          >复核稿排版<select id="layout">
+            <option value="auto">按页判断横排或竖排</option>
+            <option value="vertical">竖排，右栏先读（含夹注）</option>
+            <option value="horizontal">横排，沿用复核引擎原序</option>
+          </select></label
+        >
+        <p>先试 3–5 页再跑全书。每四页存一次进度，任务完成后自动导出。将保留一份原书副本。</p>
+        <div class="buttons"><button type="button" id="cancel">取消</button><button class="primary" id="submit">开始识别</button></div>
+      </form>
+    </dialog>
+    <dialog id="manual">
+      <h2>使用说明</h2>
+      <p>先选少量有代表性的页码。多本同时加入时，页码范围应用于每本书。范围留空即整本，页码均从 1 开始。每本上限 5 GB。</p>
+      <p>
+        主引擎处理段落、页码与插图。复核引擎独立识别，差异列表仅比较字母、汉字和数字，未覆盖标点。点差异可定位到整理稿，结合原图手动修改。两套都读错时也可能没有提示。夹注、剂量、药名及跨页断句请另核。
+      </p>
+      <p>插图标记可随文字移动，请保留每个编号一次。文字修改后先保存，再导出新版。Word 内嵌原图，Markdown 请和插图目录一起使用。自动导出的第一版未经人工校勘。</p>
+      <p>
+        运行中可关闭网页，电脑和本地服务须保持运行。暂停在当前批次完成后生效。服务重开后，点“继续”从未完成的页接着处理。每次导出保留旧版。删除任务前请先停止服务，备份后再移出对应任务目录。
+      </p>
+      <button id="close">知道了</button>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+  </body>
+</html>

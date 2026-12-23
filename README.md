@@ -1,2 +1,69 @@
-# shuye-ocr
-书页研读 · 本地识别扫描书籍，双引擎对照校订，保留插图并导出 Word。｜ Shuye OCR · Digitize scanned books locally, compare two OCR readings and export illustrated Word documents.
+# Shuye OCR
+
+**Turn scanned books into editable, illustrated documents on your own computer.**
+
+[English guide](#getting-started) · [简体中文说明](#中文说明) · [Download ZIP](https://github.com/tongyawhuei/shuye-ocr/archive/refs/heads/main.zip)
+
+Shuye puts a scanned page beside an editable draft. MinerU reconstructs the page layout, while optional PaddleOCR supplies an independent reading. Click a difference to jump to the text, check the scan, and save a correction. Recognition runs locally without an API key or per-page cloud charges.
+
+## Getting started
+
+1. Install **64-bit Python 3.12** from [python.org](https://www.python.org/downloads/). On Windows, include the Python launcher. Extract the ZIP into a writable local folder outside any cloud sync directory.
+2. Run **Install** once with internet access. It creates two Python environments and downloads the OCR models separately. Allow several GB of free space plus room for your books. Keep the folder in place after installation.
+3. Run **Start** and leave the terminal open. The browser should open at [127.0.0.1:18766](http://127.0.0.1:18766/). Opening index.html alone will not start OCR.
+
+| Platform | Install once | Start each session | Test status |
+| --- | --- | --- | --- |
+| macOS | Install-Mac.command | Start-Mac.command | Local OCR and browser tested on Apple silicon |
+| Windows | Install-Windows.bat | Start-Windows.bat | Launchers included, not yet tested on Windows |
+
+Alternatively, in the extracted directory run `python3.12 setup_local.py` then `python3.12 start.py` on macOS. On Windows use `py -3.12 setup_local.py` then `py -3.12 start.py`. If installation fails, check the Python version, network, disk space and package compatibility before retrying. The ZIP contains source code, not a standalone executable.
+
+## From PDF to book
+
+- **Import PDFs** accepts multiple unlocked PDFs up to 5 GB each. Try a few representative pages first, such as `1-3,8`. Counting starts at the first PDF page. A blank range processes the whole book.
+- **Compare** reads each page twice. **Quick read** uses MinerU only. For traditional vertical text, try rightmost column first for the second reading. Batches contain up to four pages. Pause takes effect after the current batch.
+- **Review** against the scan. Both engines can make the same mistake. Differences ignore punctuation. Check captions, small annotations, numbers, names and reading order manually. The language button changes the interface and export headings, not the source text.
+- **Save changes**, then export again. Keep each figure marker such as `〔Fig. 1〕` exactly once. Word embeds recovered images. Keep Markdown with its figures folder. TXT retains text and markers. The bundle includes a JSON review list. Automatic exports are unreviewed drafts.
+
+## Data and licensing
+
+Shuye stores a PDF copy, page data, logs and versioned exports under `library/`. Back up this folder before moving or updating. After a restart, select **Resume** for unfinished work. Use trusted PDFs on a private computer. The server binds to loopback and does not provide account isolation or file encryption. Do not publish your library or logs.
+
+The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github.com/opendatalab/MinerU), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), their models and other dependencies are installed separately under their own terms. Check upstream terms before redistribution. Run `.reader/bin/python test_shuye.py` on macOS or `.reader\Scripts\python.exe test_shuye.py` on Windows to test exports without a book.
+
+---
+
+## 中文说明
+
+**书页研读可以在自己的电脑上把扫描书整理成可编辑、带插图的文档。**
+
+[下载双语源码包](https://github.com/tongyawhuei/shuye-ocr/archive/refs/heads/main.zip) · [返回英文说明](#shuye-ocr)
+
+左边看原书，右边改文字。MinerU 负责识别文字和版面，PaddleOCR 可以独立复读。点击差异即可定位到整理稿，对照原页修改。识别在本机运行，无需 API 密钥，也没有按页收取的云端识别费。
+
+### 安装和启动
+
+1. 从 [Python 官网](https://www.python.org/downloads/) 安装 **64 位 Python 3.12**。Windows 请一并安装 Python 启动器。将压缩包解压到可写的本地文件夹，避开云同步目录。
+2. 首次联网运行安装文件。程序会分别建立两套 Python 环境并下载识别模型。除书籍本身外，请另外预留数 GB 空间。装好后请保留原路径。
+3. 每次使用时运行启动文件，保持终端窗口开启。浏览器会打开[本机平台](http://127.0.0.1:18766/)。首次默认为英文，点击顶部的「简体中文」即可切换，浏览器会记住选择。只打开网页文件无法启动识别。
+
+| 系统 | 首次安装 | 日常启动 | 验证情况 |
+| --- | --- | --- | --- |
+| macOS | Install-Mac.command | Start-Mac.command | 已在苹果芯片 Mac 验证本地识别和网页操作 |
+| Windows | Install-Windows.bat | Start-Windows.bat | 已提供脚本，尚未在 Windows 实机验证 |
+
+也可以在解压目录执行命令。Mac 先运行 `python3.12 setup_local.py`，再运行 `python3.12 start.py`。Windows 分别运行 `py -3.12 setup_local.py` 和 `py -3.12 start.py`。安装失败时先检查 Python 版本、网络、磁盘空间及依赖兼容性。下载包为源码包，需要安装运行环境。
+
+### 从扫描书到图文稿
+
+- **导入扫描书**支持多选未加密的 PDF，每本上限 5 GB。建议先试几页，例如 `1-3,8`。从 PDF 第一页起算，留空识别全书。
+- **双引擎复核**让两个引擎独立识别，单引擎快读只使用 MinerU。古籍竖排可将复核稿设为从右栏开始。每批最多四页，暂停在当前批次完成后生效。
+- **校对**时请对照原图。两套引擎可能同时读错，差异比较也不含标点。图注、夹注、数字、药名、剂量和阅读顺序要另行核实。切换语言会改变界面和导出页标题，保留书籍原文。
+- **保存修改**后重新导出。每个插图标记如 `〔Fig. 1〕` 应保留一次。Word 内嵌提取到的图片，Markdown 需与 figures 文件夹放在一起。TXT 保留文字和插图标记。整套下载包含 JSON 校对清单。自动导出的初稿仍需人工校对。
+
+### 数据和许可
+
+原书副本、逐页记录、日志和历次导出保存在 `library/`。搬迁或更新前请先备份。重启后可点「继续」接着识别。程序仅监听本机地址，没有账户隔离或文件加密。请在私人电脑上处理可信来源的文件，不要公开书库或日志。
+
+书页研读的原创代码采用 [MIT 许可](LICENSE)。[MinerU](https://github.com/opendatalab/MinerU)、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)、模型和其他依赖另行安装，各自遵循上游条款。再分发前请核对相应许可。无需真实书籍即可测试导出，Mac 运行 `.reader/bin/python test_shuye.py`，Windows 运行 `.reader\Scripts\python.exe test_shuye.py`。

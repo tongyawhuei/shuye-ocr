@@ -1,0 +1,459 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f0e6;
+  color: #233f39;
+  font:
+    15px/1.6 system-ui,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+}
+header,
+main,
+.row,
+.bar,
+.brand,
+.buttons,
+.guide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  padding: 20px 3%;
+  background: #fffdf7;
+  border-bottom: 4px double #d9cdb7;
+}
+header .brand {
+  font:
+    bold 24px "Songti SC",
+    serif;
+  letter-spacing: 0.12em;
+  margin-right: auto;
+}
+small,
+.brand small {
+  font: 13px system-ui;
+  letter-spacing: 0;
+  color: #736c5e;
+}
+.brand small {
+  display: block;
+  margin-top: 4px;
+}
+#health {
+  font-size: 13px;
+}
+#health:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #378365;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+button,
+input,
+select {
+  font: inherit;
+  min-width: 0;
+  color: inherit;
+  padding: 8px 12px;
+  border: 1px solid #d9cdb7;
+  background: #fffef9;
+  border-radius: 8px;
+}
+button,
+select,
+#drop {
+  cursor: pointer;
+}
+button:hover:not(:disabled),
+#drop:hover,
+#drop.over {
+  background: #e6eee7;
+  border-color: #75978b;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary {
+  background: #8a3025;
+  color: white;
+  border-color: #8a3025;
+  font-weight: 600;
+}
+.primary:hover:not(:disabled) {
+  background: #68261e;
+}
+main {
+  align-items: stretch;
+  min-height: calc(100vh - 98px);
+  gap: 0;
+}
+aside {
+  flex: 0 0 248px;
+  padding: 26px 18px;
+  background: #efe9dc;
+  border-right: 1px solid #d9cdb7;
+}
+aside input,
+#new,
+.book {
+  width: 100%;
+}
+#new {
+  padding: 12px;
+}
+.row,
+.bar {
+  justify-content: space-between;
+}
+.row,
+.buttons {
+  flex-wrap: wrap;
+}
+aside .row {
+  margin: 23px 2px 10px;
+}
+#count,
+.book small,
+#state,
+#nums,
+#dirty {
+  font-size: 13px;
+  color: #776e61;
+}
+.book {
+  word-break: break-all;
+  display: block;
+  text-align: left;
+  line-height: 1.4;
+  margin: 9px 0;
+  padding: 13px;
+}
+.book small {
+  display: block;
+  margin-top: 6px;
+}
+.book.on {
+  color: white;
+  background: #21594f;
+  border-color: #21594f;
+}
+.book.on small {
+  color: #cee2d6;
+}
+#list {
+  max-height: calc(100vh - 335px);
+  overflow: auto;
+}
+article {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 3%;
+}
+#start {
+  max-width: 990px;
+  margin: 5vh auto 0;
+}
+h1,
+h2 {
+  font-family: "Songti SC", serif;
+  margin: 6px 0;
+  line-height: 1.35;
+}
+h1 {
+  font-size: clamp(24px, 3.3vw, 42px);
+}
+h2 {
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+.kicker {
+  color: #963e2b;
+  font-weight: bold;
+  letter-spacing: 0.14em;
+}
+p,
+#start span,
+.guide,
+#files {
+  color: #736a5c;
+}
+#drop {
+  background: #fffcf3;
+  border: 1px dashed #a5967c;
+  padding: 34px 12px;
+  margin: 32px 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+}
+#drop b {
+  font-size: 20px;
+  margin: 8px 0;
+}
+#drop svg {
+  max-width: 100%;
+}
+.guide {
+  gap: 24px;
+  align-items: start;
+  font-size: 14px;
+}
+.guide div {
+  flex: 1;
+}
+.guide b {
+  display: block;
+  color: #27594e;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.pair section {
+  background: #fffefa;
+  border: 1px solid #dbd1bf;
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+}
+.bar,
+.save {
+  padding: 10px 12px;
+  background: #faf7ee;
+}
+.bar {
+  height: 60px;
+  border-bottom: 1px solid #e3dbcb;
+}
+.buttons {
+  gap: 6px;
+}
+.bar button,
+.pager button,
+.bar select,
+.pager select {
+  padding: 6px 9px;
+  font-size: 14px;
+}
+#pages {
+  max-width: 175px;
+}
+.pager {
+  margin: 16px 0;
+}
+.viewer,
+#editor {
+  height: 65vh;
+  overflow: auto;
+}
+#scan {
+  display: block;
+  width: 100%;
+  margin: auto;
+}
+textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  height: 37vh;
+  border: 0;
+  background: white;
+  padding: 18px;
+  font:
+    18px/1.85 "Songti SC",
+    "SimSun",
+    serif;
+  color: #26251f;
+}
+textarea:focus {
+  outline: 1px solid #8ca99e;
+  outline-offset: -2px;
+}
+#pending,
+#list p {
+  padding: 22px 8px;
+  font-size: 14px;
+  color: #786752;
+}
+#warnings,
+#diff,
+#figs {
+  padding: 5px 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#warnings {
+  color: #913e2b;
+  white-space: pre-line;
+}
+#diff button {
+  margin: 3px;
+  padding: 4px 8px;
+  max-width: 95%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#figs img {
+  max-width: 100%;
+  max-height: 180px;
+  display: block;
+  margin: 12px auto;
+}
+progress {
+  height: 6px;
+  width: 100%;
+  accent-color: #246454;
+}
+#exports a {
+  display: inline-block;
+  color: #27594e;
+  margin: 3px 15px 0 0;
+  font-weight: 600;
+}
+#exports {
+  color: #8a3025;
+  font-size: 14px;
+}
+dialog {
+  padding: 28px;
+  max-width: min(510px, 96vw);
+  border: 1px solid #dfd6c6;
+  border-radius: 14px;
+  color: inherit;
+  background: #fffdf6;
+}
+dialog::backdrop {
+  background: #152f2b66;
+}
+dialog label {
+  display: block;
+  margin: 16px 0;
+  font-weight: 600;
+}
+dialog input,
+dialog select {
+  width: 100%;
+  display: block;
+  margin: 5px 0;
+  font-weight: 400;
+}
+dialog .buttons {
+  justify-content: end;
+}
+#files {
+  word-break: break-all;
+  max-height: 95px;
+  overflow: auto;
+}
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 25px;
+  background: #243e38;
+  color: #fff;
+  border-radius: 10px;
+  max-width: 95%;
+  z-index: 5;
+}
+#msg {
+  color: #8a3025;
+}
+dialog p {
+  font-size: 14px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 950px) {
+  aside {
+    flex-basis: 209px;
+  }
+  article {
+    padding: 16px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  #editor,
+  .viewer {
+    height: 51vh;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+  #health {
+    display: none;
+  }
+  .guide {
+    flex-direction: column;
+  }
+}
+@media (max-width: 690px) {
+  main {
+    display: block;
+  }
+  aside {
+    padding: 14px;
+  }
+  #list {
+    max-height: 155px;
+  }
+  aside .row {
+    margin: 8px 0;
+  }
+  .brand {
+    width: 100%;
+  }
+  #start {
+    margin: 0;
+  }
+  #drop {
+    margin: 18px 0;
+  }
+  .pager {
+    gap: 5px;
+  }
+  button {
+    font-size: 14px;
+  }
+}
+:lang(en) .brand {
+  letter-spacing: 0;
+}
+html[lang="en"] h1 {
+  font:
+    bold clamp(26px, 3vw, 44px)/1.2 Georgia,
+    serif;
+}
+header,
+.buttons,
+.bar,
+.row {
+  flex-wrap: wrap;
+}
+html[lang="en"] .guide > div {
+  flex: 1;
+}
+html[lang="en"] .guide {
+  align-items: flex-start;
+}
+html[lang="en"] .buttons button {
+  padding: 7px 10px;
+}
+#language {
+  color: #893627;
+}
