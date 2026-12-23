@@ -49,6 +49,21 @@ jobs:
               imgs.append(im)
           path=e.DATA/'scan.pdf'
           imgs[0].save(path,save_all=True,append_images=imgs[1:],resolution=160)
+          import shutil
+          one=e.DATA/'single.pdf'
+          shutil.copyfile(path,one)
+          a=e.ingest(one,'Single.pdf','','single','auto')
+          folder=e.DATA/a['id']
+          e.process_job(folder)
+          for i,t in enumerate(lines,1):
+              main=e.read(folder/str(i)/'page.json')['text']
+              print('Single engine text',i,main)
+              assert t in re.sub(r'\s','',main)
+          assert e.read(folder/'job.json')['status']=='done'
+          alt=Path(r'C:\Shuye\secondary.py')
+          src=alt.read_text(encoding='utf8')
+          assert src.count('cpu_threads=3,')==1
+          alt.write_text(src.replace('cpu_threads=3,','cpu_threads=3, enable_mkldnn=False,'),encoding='utf8')
           j=e.ingest(path,'Sample.pdf','','dual','auto')
           d=e.DATA/j['id']
           try:
