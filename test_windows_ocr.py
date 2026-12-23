@@ -1,4 +1,4 @@
-"""CI only: exercise the installed Windows build on two synthetic Chinese pages."""
+"""Exercise installed desktop builds on two synthetic Chinese pages."""
 
 import hashlib
 import io
@@ -12,6 +12,8 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent / "build" / "InstalledShuye"
+if sys.platform == "darwin" and "--read" in sys.argv:
+    ROOT = Path(os.environ["SHUYE_TEST_RESOURCES"])
 sys.path.insert(0, str(ROOT))
 
 
@@ -49,7 +51,9 @@ def read_pages():
     lines = ["春天到了花园里的花开了", "夜晚的天空有很多星星"]
     common = ["山上有树河里有鱼", "我们每天都在读书"]
     imgs = []
-    font = ImageFont.truetype("font.otf", 76)
+    font = ImageFont.truetype(
+        "/System/Library/Fonts/STHeiti Medium.ttc" if sys.platform == "darwin" else "font.otf", 76
+    )
     for line in lines:
         im = Image.new("RGB", (1400, 1800), "white")
         g = ImageDraw.Draw(im)

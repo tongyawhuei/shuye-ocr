@@ -1,21 +1,25 @@
-name: Desktop installers
+name: Windows installer and OCR
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['package_desktop.py', 'windows.nsi', 'desktop.py', 'secondary.py', 'setup_local.py', 'test_windows_ocr.py', '.github/workflows/desktop.yml']
+    paths:
+      - '*.py'
+      - 'windows.nsi'
+      - 'index.html'
+      - 'ui.js'
+      - 'ui.css'
+      - 'NOTICE.md'
+      - 'LICENSE'
+      - '.github/workflows/desktop.yml'
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: windows-installer-${{ github.ref }}
   cancel-in-progress: false
 permissions:
   contents: read
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2025, macos-latest]
-    runs-on: ${{ matrix.os }}
+  windows:
+    runs-on: windows-2025
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
@@ -25,14 +29,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install NSIS
-        if: runner.os == 'Windows'
         run: choco install nsis -y --no-progress
       - name: Build with embedded Python
         run: python package_desktop.py
       - name: Verify installed runtime and exports
         run: python package_desktop.py --test
       - name: Test installed Windows OCR on image-only Chinese pages
-        if: runner.os == 'Windows'
         env:
           PYTHONUTF8: '1'
           PIP_NO_CACHE_DIR: '1'
@@ -40,41 +42,6 @@ jobs:
         run: python test_windows_ocr.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Shuye-${{ runner.os }}
-          path: dist/*
+          name: Shuye-Windows
+          path: dist/*.exe
           if-no-files-found: error
-  publish:
-    if: github.ref == 'refs/heads/main' && github.repository == 'tongyawhuei/shuye-ocr'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: packages
-          merge-multiple: true
-      - name: Publish verified packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view v1.1.2 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v1.1.2 already exists. Leaving its files intact."
-            exit 0
-          fi
-          cd packages
-          sha256sum *.dmg *.exe > SHA256SUMS.txt
-          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
-          **English**
-
-          Windows setup now writes Chinese messages in UTF-8. The second OCR engine uses CPU inference without oneDNN to avoid a Windows detection failure. Tested on two horizontal Chinese scans with single and dual OCR and TXT, Markdown and Word export.
-
-          Windows x64 (.exe) or Apple silicon Mac, macOS 14+ (.dmg). Quit Shuye and back up your library before upgrading. First setup downloads several GB. No verified publisher signature or Apple notarization.
-
-          **中文**
-
-          修复 Windows 中文安装日志编码错误和复核引擎 oneDNN 兼容问题。两页横排中文扫描样张通过单引擎、双引擎识别及 TXT、Markdown、Word 导出测试。
-
-          Windows x64 选 .exe，苹果芯片 Mac（macOS 14 以上）选 .dmg。更新前请退出书页研读并备份书库。首次安装需联网下载数 GB 模型。安装包无发布者签名及苹果公证。
-          EOF
-          gh release create v1.1.2 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Shuye OCR v1.1.2 · 书页研读" --notes-file "$RUNNER_TEMP/notes.md" *.dmg *.exe SHA256SUMS.txt

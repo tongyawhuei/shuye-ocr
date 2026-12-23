@@ -115,3 +115,12 @@ Mac 已验证双引擎识别、导出和重启。Windows v1.1.2 修复非中文�
 原书副本、逐页记录、日志和历次导出保存在 `library/`。搬迁或更新前请先备份。重启后可点「继续」接着识别。程序仅监听本机地址，没有账户隔离或文件加密。请在私人电脑上处理可信来源的文件，不要公开书库或日志。
 
 书页研读的原创代码采用 [MIT 许可](LICENSE)。[MinerU](https://github.com/opendatalab/MinerU)、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)、模型和其他依赖另行安装，各自遵循上游条款。再分发前请核对相应许可。
+
+## Release checks · 版本验收
+
+GitHub Actions builds and tests Windows only. On the local Apple silicon build Mac, run `python3 test_mac.py` from a clean checkout with the prepared MinerU and PaddleOCR environments and models. It installs a disposable copy of the DMG app, checks startup and exercises OCR and export in an isolated library. The verified DMG is under `dist/mac-<commit>/`.
+
+GitHub 只构建和测试 Windows。Mac 在本机运行 `python3 test_mac.py`，复用已准备好的识别环境与模型，在临时书库验证安装、启动、单引擎与双引擎识别和导出。请先退出桌面版，避免端口冲突。
+
+Publish both verified installers and SHA256SUMS.txt together only after both platforms pass on the same commit. GitHub Actions does not publish releases.
+同一提交的双平台测试都通过后，再统一发布两个安装包和校验清单。GitHub 自动测试不会单独发布新版。
