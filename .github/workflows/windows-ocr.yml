@@ -47,14 +47,14 @@ jobs:
               for i,t in enumerate([line,'山上有树河里有鱼','我们每天都在读书']):
                   g.text((120,340+150*i),t,font=font,fill='black')
               imgs.append(im)
-          path=Path('scan.pdf')
+          path=e.DATA/'scan.pdf'
           imgs[0].save(path,save_all=True,append_images=imgs[1:],resolution=160)
           j=e.ingest(path,'Sample.pdf','','dual','auto')
           d=e.DATA/j['id']
           try:
               e.process_job(d)
           finally:
-              if (d/'run.log').exists(): print((d/'run.log').read_text(encoding='utf8',errors='replace')[-3000:])
+              if (d/'run.log').exists(): print((d/'run.log').read_text(encoding='utf8',errors='replace')[-5000:])
           j=e.read(d/'job.json')
           assert j['done']==[1,2] and j['status']=='done'
           norm=lambda s: re.sub(r'\s','',s)
