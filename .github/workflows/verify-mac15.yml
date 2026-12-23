@@ -1,0 +1,71 @@
+name: v1.1.2 Mac verification and release
+on:
+  push:
+    branches: [codex/shuye-112-macos15]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 758ec2edfeb17e3faf231bab4869f29448972581
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python package_desktop.py
+      - run: python package_desktop.py --test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shuye-macOS
+          path: dist/*.dmg
+          if-no-files-found: error
+  publish:
+    if: github.repository == 'tongyawhuei/shuye-ocr'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Shuye-macOS
+          path: packages
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51452236650
+          name: Shuye-Windows
+          path: packages
+      - name: Publish verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "758ec2edfeb17e3faf231bab4869f29448972581"
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/51452236650 --jq .head_sha)" = "758ec2edfeb17e3faf231bab4869f29448972581"
+          test -f packages/Shuye-OCR-1.1.2-Windows-x64.exe
+          test -f packages/Shuye-OCR-1.1.2-Mac-arm64.dmg
+          if gh release view v1.1.2 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.1.2 already exists. Leaving its files intact."
+            exit 0
+          fi
+          cd packages
+          sha256sum *.dmg *.exe > SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          **English**
+
+          Windows setup now writes Chinese messages in UTF-8. The second OCR engine uses CPU inference without oneDNN to avoid a Windows detection failure. Tested on two horizontal Chinese scans with single and dual OCR and TXT, Markdown and Word export.
+
+          Windows x64 (.exe) or Apple silicon Mac, macOS 14+ (.dmg). Quit Shuye and back up your library before upgrading. First setup downloads several GB. No verified publisher signature or Apple notarization.
+
+          **中文**
+
+          修复 Windows 中文安装日志编码错误和复核引擎 oneDNN 兼容问题。两页横排中文扫描样张通过单引擎、双引擎识别及 TXT、Markdown、Word 导出测试。
+
+          Windows x64 选 .exe，苹果芯片 Mac（macOS 14 以上）选 .dmg。更新前请退出书页研读并备份书库。首次安装需联网下载数 GB 模型。安装包无发布者签名及苹果公证。
+          EOF
+          gh release create v1.1.2 -R "$GITHUB_REPOSITORY" --target 758ec2edfeb17e3faf231bab4869f29448972581 --latest --title "Shuye OCR v1.1.2 · 书页研读" --notes-file "$RUNNER_TEMP/notes.md" *.dmg *.exe SHA256SUMS.txt
