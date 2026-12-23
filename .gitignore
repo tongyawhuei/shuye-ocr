@@ -15,3 +15,10 @@
 !/Start-Mac.command
 !/Start-Windows.bat
 !/Install-Windows.bat
+!/.github/
+!/.github/workflows/
+!/.github/workflows/desktop.yml
+!/desktop.py
+!/package_desktop.py
+!/NOTICE.md
+!/windows.nsi

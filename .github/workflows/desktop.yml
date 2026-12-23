@@ -1,0 +1,49 @@
+name: Desktop installers
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v1.1.*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        run: choco install nsis -y --no-progress
+      - name: Build with embedded Python
+        run: python package_desktop.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shuye-${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+      - name: Verify installed runtime and exports
+        run: python package_desktop.py --test
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v1.1.')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Create draft with verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packages
+          sha256sum *.dmg *.exe > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft --title "Shuye OCR $GITHUB_REF_NAME · 书页研读" *.dmg *.exe SHA256SUMS.txt
