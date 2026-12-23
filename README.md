@@ -2,7 +2,9 @@
 
 **Turn scanned books into editable, illustrated documents on your own computer.**
 
-[English guide](#getting-started) · [简体中文说明](#中文说明) · [Download installers](https://github.com/tongyawhuei/shuye-ocr/releases/latest)
+**[Download Windows x64 (.exe)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.0/Shuye-OCR-1.1.0-Windows-x64.exe)　·　[Download Mac Apple silicon (.dmg)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.0/Shuye-OCR-1.1.0-Mac-arm64.dmg)**
+
+[English guide](#getting-started) · [简体中文说明](#中文说明) · [Release notes](https://github.com/tongyawhuei/shuye-ocr/releases/latest)
 
 Shuye puts a scanned page beside an editable draft. MinerU reconstructs the page layout, while optional PaddleOCR supplies an independent reading. Click a difference to jump to the text, check the scan, and save a correction. Recognition runs locally without an API key or per-page cloud charges.
 
@@ -17,7 +19,12 @@ The first launch opens a progress page in your browser. Stay online while severa
 
 These builds have no verified publisher signature or Apple notarization. Your OS may block them. Do not disable security protections. Desktop data lives under `%LOCALAPPDATA%\Shuye OCR\library` or `~/Library/Application Support/Shuye OCR/library`. The desktop app uses a separate library from the source edition. To migrate, quit both versions and copy a backup of the old library into an empty desktop library. Keep the originals until you verify your books.
 
-### Optional developer setup from source
+Mac testing covered dual OCR, document export and restart. Windows automated tests covered installation, bundled Python and export. A full Windows OCR run is still pending.
+
+<details>
+<summary>Developers only — run from source</summary>
+
+[Download source code](https://github.com/tongyawhuei/shuye-ocr/archive/refs/heads/main.zip)
 
 1. Install **64-bit Python 3.12** from [python.org](https://www.python.org/downloads/). On Windows, include the Python launcher. Extract the ZIP into a writable local folder outside any cloud sync directory.
 2. Run **Install** once with internet access. It creates two Python environments and downloads the OCR models separately. Allow several GB of free space plus room for your books. Keep the folder in place after installation.
@@ -30,6 +37,10 @@ These builds have no verified publisher signature or Apple notarization. Your OS
 
 Alternatively, in the extracted directory run `python3.12 setup_local.py` then `python3.12 start.py` on macOS. On Windows use `py -3.12 setup_local.py` then `py -3.12 start.py`. If installation fails, check the Python version, network, disk space and package compatibility before retrying. The ZIP contains source code, not a standalone executable.
 
+Run `.reader/bin/python test_shuye.py` on macOS or `.reader\Scripts\python.exe test_shuye.py` on Windows to test exports without a book.
+
+</details>
+
 ## From PDF to book
 
 - **Import PDFs** accepts multiple unlocked PDFs up to 5 GB each. Try a few representative pages first, such as `1-3,8`. Counting starts at the first PDF page. A blank range processes the whole book.
@@ -41,7 +52,7 @@ Alternatively, in the extracted directory run `python3.12 setup_local.py` then `
 
 Shuye stores a PDF copy, page data, logs and versioned exports under `library/`. Back up this folder before moving or updating. After a restart, select **Resume** for unfinished work. Use trusted PDFs on a private computer. The server binds to loopback and does not provide account isolation or file encryption. Do not publish your library or logs.
 
-The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github.com/opendatalab/MinerU), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), their models and other dependencies are installed separately under their own terms. Check upstream terms before redistribution. Run `.reader/bin/python test_shuye.py` on macOS or `.reader\Scripts\python.exe test_shuye.py` on Windows to test exports without a book.
+The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github.com/opendatalab/MinerU), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), their models and other dependencies are installed separately under their own terms. Check upstream terms before redistribution.
 
 ---
 
@@ -49,7 +60,9 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 **书页研读可以在自己的电脑上把扫描书整理成可编辑、带插图的文档。**
 
-[下载双语安装包](https://github.com/tongyawhuei/shuye-ocr/releases/latest) · [返回英文说明](#shuye-ocr)
+**[下载 Windows x64 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.0/Shuye-OCR-1.1.0-Windows-x64.exe)　·　[下载苹果芯片 Mac 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.0/Shuye-OCR-1.1.0-Mac-arm64.dmg)**
+
+[版本说明](https://github.com/tongyawhuei/shuye-ocr/releases/latest) · [返回英文说明](#shuye-ocr)
 
 左边看原书，右边改文字。MinerU 负责识别文字和版面，PaddleOCR 可以独立复读。点击差异即可定位到整理稿，对照原页修改。识别在本机运行，无需 API 密钥，也没有按页收取的云端识别费。
 
@@ -64,7 +77,12 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 安装包暂无受信任的发布者签名和苹果公证，系统可能阻止运行。请勿关闭系统安全保护。桌面版书库位于 `%LOCALAPPDATA%\Shuye OCR\library` 或 `~/Library/Application Support/Shuye OCR/library`，与源码版分开。要迁移旧书库，请先退出两个版本，将旧书库备份复制到空的桌面版书库，核实后再处理原件。
 
-### 开发者可选的源码安装方式
+Mac 已验证双引擎识别、导出和重启。Windows 自动测试已验证安装、内置 Python 和导出，尚未完整试跑识别。
+
+<details>
+<summary>仅供开发者使用 · 从源码运行</summary>
+
+[下载源码](https://github.com/tongyawhuei/shuye-ocr/archive/refs/heads/main.zip)
 
 1. 从 [Python 官网](https://www.python.org/downloads/) 安装 **64 位 Python 3.12**。Windows 请一并安装 Python 启动器。将压缩包解压到可写的本地文件夹，避开云同步目录。
 2. 首次联网运行安装文件。程序会分别建立两套 Python 环境并下载识别模型。除书籍本身外，请另外预留数 GB 空间。装好后请保留原路径。
@@ -77,6 +95,10 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 也可以在解压目录执行命令。Mac 先运行 `python3.12 setup_local.py`，再运行 `python3.12 start.py`。Windows 分别运行 `py -3.12 setup_local.py` 和 `py -3.12 start.py`。安装失败时先检查 Python 版本、网络、磁盘空间及依赖兼容性。下载包为源码包，需要安装运行环境。
 
+无需真实书籍即可测试导出，Mac 运行 `.reader/bin/python test_shuye.py`，Windows 运行 `.reader\Scripts\python.exe test_shuye.py`。
+
+</details>
+
 ### 从扫描书到图文稿
 
 - **导入扫描书**支持多选未加密的 PDF，每本上限 5 GB。建议先试几页，例如 `1-3,8`。从 PDF 第一页起算，留空识别全书。
@@ -88,4 +110,4 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 原书副本、逐页记录、日志和历次导出保存在 `library/`。搬迁或更新前请先备份。重启后可点「继续」接着识别。程序仅监听本机地址，没有账户隔离或文件加密。请在私人电脑上处理可信来源的文件，不要公开书库或日志。
 
-书页研读的原创代码采用 [MIT 许可](LICENSE)。[MinerU](https://github.com/opendatalab/MinerU)、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)、模型和其他依赖另行安装，各自遵循上游条款。再分发前请核对相应许可。无需真实书籍即可测试导出，Mac 运行 `.reader/bin/python test_shuye.py`，Windows 运行 `.reader\Scripts\python.exe test_shuye.py`。
+书页研读的原创代码采用 [MIT 许可](LICENSE)。[MinerU](https://github.com/opendatalab/MinerU)、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)、模型和其他依赖另行安装，各自遵循上游条款。再分发前请核对相应许可。
