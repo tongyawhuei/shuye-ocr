@@ -22,6 +22,11 @@ stage = "Starting / 正在启动"
 flags = subprocess.CREATE_NO_WINDOW if WIN else 0
 
 
+def setup_command():
+    # Isolated Python ignores PYTHONUTF8. Redirected setup logs need explicit UTF-8.
+    return [PY, "-I", "-X", "utf8", "-u", ROOT / "setup_local.py"]
+
+
 def running():
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
@@ -132,7 +137,7 @@ def main():
                 ):
                     stage = "Installing OCR engines and models / 正在安装识别引擎及模型"
                     subprocess.run(
-                        [PY, "-I", "-u", ROOT / "setup_local.py"],
+                        setup_command(),
                         stdout=log,
                         stderr=log,
                         check=True,

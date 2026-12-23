@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['package_desktop.py', 'windows.nsi', 'desktop.py', '.github/workflows/desktop.yml']
+    paths: ['package_desktop.py', 'windows.nsi', 'desktop.py', 'secondary.py', 'setup_local.py', 'test_windows_ocr.py', '.github/workflows/desktop.yml']
 concurrency:
   group: desktop-${{ github.ref }}
   cancel-in-progress: false
@@ -31,6 +31,13 @@ jobs:
         run: python package_desktop.py
       - name: Verify installed runtime and exports
         run: python package_desktop.py --test
+      - name: Test installed Windows OCR on image-only Chinese pages
+        if: runner.os == 'Windows'
+        env:
+          PYTHONUTF8: '1'
+          PIP_NO_CACHE_DIR: '1'
+          HF_HUB_DISABLE_PROGRESS_BARS: '1'
+        run: python test_windows_ocr.py
       - uses: actions/upload-artifact@v4
         with:
           name: Shuye-${{ runner.os }}
@@ -51,8 +58,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.1.1 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v1.1.1 already exists. Leaving its files intact."
+          if gh release view v1.1.2 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.1.2 already exists. Leaving its files intact."
             exit 0
           fi
           cd packages
@@ -60,14 +67,14 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'EOF'
           **English**
 
-          Cancel and resume OCR, move stopped jobs to a recovery folder, and automatically retry stalled recognition. A missing job directory no longer stops the queue.
+          Windows setup now writes Chinese messages in UTF-8. The second OCR engine uses CPU inference without oneDNN to avoid a Windows detection failure. Tested on two horizontal Chinese scans with single and dual OCR and TXT, Markdown and Word export.
 
-          Download the .exe for Windows x64 or .dmg for Apple silicon Macs (macOS 14+). Python is included. No terminal required. Stay online for the first model download (several GB). Back up your library before upgrading. Unsigned builds without Apple notarization. Windows installation and export are tested automatically, full OCR on Windows remains unverified.
+          Windows x64 (.exe) or Apple silicon Mac, macOS 14+ (.dmg). Quit Shuye and back up your library before upgrading. First setup downloads several GB. No verified publisher signature or Apple notarization.
 
           **中文**
 
-          新增取消与继续、可找回的任务删除、超时自动重试。任务目录被移走后，队列仍能继续。
+          修复 Windows 中文安装日志编码错误和复核引擎 oneDNN 兼容问题。两页横排中文扫描样张通过单引擎、双引擎识别及 TXT、Markdown、Word 导出测试。
 
-          Windows x64 下载 .exe，苹果芯片 Mac（macOS 14 以上）下载 .dmg。内置 Python，无需打开终端。首次启动需要联网下载数 GB 模型。更新前请备份书库。安装包无发布者签名及苹果公证。Windows 已做安装与导出自动测试，完整识别尚未实机验证。
+          Windows x64 选 .exe，苹果芯片 Mac（macOS 14 以上）选 .dmg。更新前请退出书页研读并备份书库。首次安装需联网下载数 GB 模型。安装包无发布者签名及苹果公证。
           EOF
-          gh release create v1.1.1 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Shuye OCR v1.1.1 · 书页研读" --notes-file "$RUNNER_TEMP/notes.md" *.dmg *.exe SHA256SUMS.txt
+          gh release create v1.1.2 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Shuye OCR v1.1.2 · 书页研读" --notes-file "$RUNNER_TEMP/notes.md" *.dmg *.exe SHA256SUMS.txt

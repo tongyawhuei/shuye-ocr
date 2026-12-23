@@ -2,7 +2,7 @@
 
 **Turn scanned books into editable, illustrated documents on your own computer.**
 
-**[Download Windows x64 (.exe)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Windows-x64.exe)　·　[Download Mac Apple silicon (.dmg)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Mac-arm64.dmg)**
+**[Download Windows x64 (.exe)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Windows-x64.exe)　·　[Download Mac Apple silicon (.dmg)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Mac-arm64.dmg)**
 
 [English guide](#getting-started) · [简体中文说明](#中文说明) · [Release notes](https://github.com/tongyawhuei/shuye-ocr/releases/latest)
 
@@ -19,7 +19,7 @@ The first launch opens a progress page in your browser. Stay online while severa
 
 These builds have no verified publisher signature or Apple notarization. Your OS may block them. Do not disable security protections. Desktop data lives under `%LOCALAPPDATA%\Shuye OCR\library` or `~/Library/Application Support/Shuye OCR/library`. The desktop app uses a separate library from the source edition. To migrate, quit both versions and copy a backup of the old library into an empty desktop library. Keep the originals until you verify your books.
 
-Mac testing covered dual OCR, document export and restart. Windows automated tests covered installation, bundled Python and export. A full Windows OCR run is still pending.
+Mac testing covered dual OCR, document export and restart. Windows v1.1.2 fixes Chinese setup logs on non-Chinese systems and disables incompatible oneDNN acceleration in the second reader. Release tests use two synthetic horizontal Chinese scans to check single and dual OCR, page order and TXT, Markdown and Word exports. Historical typefaces and vertical annotations need separate review.
 
 <details>
 <summary>Developers only — run from source</summary>
@@ -62,7 +62,7 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 **书页研读可以在自己的电脑上把扫描书整理成可编辑、带插图的文档。**
 
-**[下载 Windows x64 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Windows-x64.exe)　·　[下载苹果芯片 Mac 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.1/Shuye-OCR-1.1.1-Mac-arm64.dmg)**
+**[下载 Windows x64 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Windows-x64.exe)　·　[下载苹果芯片 Mac 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Mac-arm64.dmg)**
 
 [版本说明](https://github.com/tongyawhuei/shuye-ocr/releases/latest) · [返回英文说明](#shuye-ocr)
 
@@ -79,7 +79,7 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 安装包暂无受信任的发布者签名和苹果公证，系统可能阻止运行。请勿关闭系统安全保护。桌面版书库位于 `%LOCALAPPDATA%\Shuye OCR\library` 或 `~/Library/Application Support/Shuye OCR/library`，与源码版分开。要迁移旧书库，请先退出两个版本，将旧书库备份复制到空的桌面版书库，核实后再处理原件。
 
-Mac 已验证双引擎识别、导出和重启。Windows 自动测试已验证安装、内置 Python 和导出，尚未完整试跑识别。
+Mac 已验证双引擎识别、导出和重启。Windows v1.1.2 修复非中文系统写入中文安装日志时中断的问题，并关闭复核引擎中不兼容的 oneDNN 加速。发布测试使用两页模拟横排中文扫描件，检查单引擎、双引擎识别、页序及 TXT、Markdown 和 Word 导出。古籍字形和竖排夹注仍需另行核对。
 
 <details>
 <summary>仅供开发者使用 · 从源码运行</summary>

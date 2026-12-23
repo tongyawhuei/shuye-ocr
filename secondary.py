@@ -11,6 +11,9 @@ for t, s in [("detection", "det"), ("recognition", "rec")]:
         kw["text_" + t + "_model_dir"] = str(m / name)
     elif "--setup" not in sys.argv:
         raise RuntimeError("Install verification models. / 请安装校对模型")
+if os.name == "nt":
+    # Paddle 3.3.1 oneDNN fails on the PP-OCRv6 detection graph on Windows.
+    kw["enable_mkldnn"] = False
 model = PaddleOCR(
     **kw,
     device="cpu",
