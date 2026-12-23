@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths: ['package_desktop.py', 'windows.nsi', 'desktop.py', '.github/workflows/desktop.yml']
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -26,13 +29,13 @@ jobs:
         run: choco install nsis -y --no-progress
       - name: Build with embedded Python
         run: python package_desktop.py
+      - name: Verify installed runtime and exports
+        run: python package_desktop.py --test
       - uses: actions/upload-artifact@v4
         with:
           name: Shuye-${{ runner.os }}
           path: dist/*
           if-no-files-found: error
-      - name: Verify installed runtime and exports
-        run: python package_desktop.py --test
   publish:
     if: github.ref == 'refs/heads/main' && github.repository == 'tongyawhuei/shuye-ocr'
     needs: build
@@ -48,6 +51,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view v1.1.1 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.1.1 already exists. Leaving its files intact."
+            exit 0
+          fi
           cd packages
           sha256sum *.dmg *.exe > SHA256SUMS.txt
           cat > "$RUNNER_TEMP/notes.md" <<'EOF'
