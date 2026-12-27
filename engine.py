@@ -24,6 +24,9 @@ env = dict(
     PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK="True",
     PYTHONUTF8="1",
 )
+# Avoid concurrent safetensors initialization without disabling MPS inference.
+if sys.platform == "darwin":
+    env["HF_DEACTIVATE_ASYNC_LOAD"] = "1"
 lock = threading.RLock()
 pdf_lock = threading.Lock()
 
@@ -218,6 +221,19 @@ def primary(page, z, sub, im):
 
 IDLE_LIMIT = 300
 HARD_LIMIT = 1200
+STALL_LIMIT = 75
+MAX_RETRIES = 3
+
+
+def cpu_time(pid):
+    try:
+        return subprocess.check_output(
+            ["/bin/ps", "-p", str(pid), "-o", "time="],
+            timeout=2, stderr=subprocess.DEVNULL,
+        ).strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
 
 
 class Cancelled(Exception):
@@ -271,7 +287,9 @@ def run(args, tmp, log):
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
         start = active = time.monotonic()
-        marker = None
+        marker = last_cpu = None
+        watch_cpu = sys.platform == "darwin" and args[0] == kit
+        next_probe = cpu_changed = start
         try:
             while proc.poll() is None:
                 check_cancel(d)
@@ -287,7 +305,21 @@ def run(args, tmp, log):
                 if counts != marker:
                     marker = counts
                     active = now
-                if now - active > IDLE_LIMIT or now - start > HARD_LIMIT:
+                if watch_cpu and now >= next_probe:
+                    current = cpu_time(proc.pid)
+                    if not current or current != last_cpu:
+                        cpu_changed = now
+                    last_cpu = current
+                    next_probe = now + 10
+                stalled = watch_cpu and last_cpu and now - max(active, cpu_changed) > STALL_LIMIT
+                if stalled or now - active > IDLE_LIMIT or now - start > HARD_LIMIT:
+                    if proc.poll() is not None:
+                        break
+                    reason = "CPU and output idle" if stalled else (
+                        "hard limit" if now - start > HARD_LIMIT else "output idle"
+                    )
+                    f.write(f"\n{time.strftime('%F %T')} {Path(args[0]).name}: {reason}, elapsed {now-start:.1f}s\n".encode())
+                    f.flush()
                     raise subprocess.TimeoutExpired(args, now - start)
                 time.sleep(0.35)
             if proc.returncode:
@@ -559,7 +591,7 @@ def control(d, action):
 
 def process_job(d):
     p = d / "job.json"
-    retry = False
+    retry = 0
     while True:
         with lock:
             j = read(p)
@@ -578,18 +610,18 @@ def process_job(d):
                 return
             nums = todo[: 1 if retry else 4]
             j["msg"] = (
-                "超时后自动重试 PDF 页 " if retry else "正在处理 PDF 页 "
+                f"超时自动重试 {retry}/{MAX_RETRIES}，PDF 页 " if retry else "正在处理 PDF 页 "
             ) + ", ".join(map(str, nums))
             dump(p, j)
         try:
             batch(d, j, nums)
-            retry = False
+            retry = 0
         except subprocess.TimeoutExpired:
-            if retry:
+            if retry >= MAX_RETRIES:
                 raise
-            retry = True
+            retry += 1
             with open(d / LOG_NAME, "a", encoding="utf8") as f:
-                print("OCR timeout. Retrying one page:", nums[0], file=f)
+                print("OCR timeout. Retrying one page:", nums[0], retry, "of", MAX_RETRIES, file=f)
 
 
 def run_next():

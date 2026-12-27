@@ -130,7 +130,7 @@ class ShuyeTests(unittest.TestCase):
                 ) as b:
                     e.run_next()
                     self.assertEqual(
-                        [c.args[2] for c in b.call_args_list], [[1, 2], [1]]
+                        [c.args[2] for c in b.call_args_list], [[1, 2], [1], [1], [1]]
                     )
                 self.assertEqual(e.jobs()[-1]["status"], "error")
                 d = add(5)
@@ -138,14 +138,14 @@ class ShuyeTests(unittest.TestCase):
 
                 def transient(d, j, nums):
                     calls.append(nums)
-                    if len(calls) == 1:
+                    if len(calls) <= 3:
                         raise subprocess.TimeoutExpired("OCR", 1)
                     j["done"].extend(nums)
                     e.dump(d / "job.json", j)
 
                 with patch.object(e, "batch", transient), patch.object(e, "export"):
                     e.run_next()
-                self.assertEqual(calls, [[1, 2], [1], [2]])
+                self.assertEqual(calls, [[1, 2], [1], [1], [1], [2]])
                 self.assertEqual(e.jobs()[-1]["status"], "done")
 
 

@@ -19,8 +19,12 @@ sys.path.insert(0, str(ROOT))
 
 def install_and_test(work):
     import desktop
+    import test_upgrade as upgrade
 
     assert desktop.ROOT == ROOT
+    tmp = work
+    work = tmp / "Shuye OCR/runtime-1.1"
+    work.mkdir(parents=True)
     os.environ.update(
         SHUYE_WORK=str(work),
         SHUYE_DATA=str(work / "library"),
@@ -40,6 +44,24 @@ def install_and_test(work):
     subprocess.run([
         work / ".reader/Scripts/python.exe", "-u", Path(__file__).resolve(), "--read"
     ], cwd=work, check=True)
+
+    if os.getenv("GITHUB_ACTIONS") != "true":
+        raise RuntimeError("Run the installer overwrite test only on a disposable CI runner")
+    old = tmp / "old.exe"
+    subprocess.run(["curl.exe", "-fsSL", "--retry", "3",
+                    "https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Windows-x64.exe",
+                    "-o", old], check=True)
+    assert upgrade.digest(old) == upgrade.OLD["exe"]
+    candidate = ROOT.parent.parent / "dist/Shuye-OCR-1.1.3-Windows-x64.exe"
+    target = tmp / "Programs/Shuye OCR"
+    def install(previous):
+        subprocess.run([old if previous else candidate, "/S", "/D=" + str(target)], check=True)
+        if previous:
+            (work / "ready").write_text(str(target / "python/python.exe"), encoding="utf8")
+        else:
+            assert upgrade.digest(target / "engine.py") == upgrade.digest(ROOT / "engine.py")
+    env = dict(os.environ, LOCALAPPDATA=str(tmp), SHUYE_DATA=str(work.parent / "library"))
+    upgrade.upgrade(tmp, target, env, install)
 
 
 def read_pages():

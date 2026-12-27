@@ -24,3 +24,4 @@
 !/windows.nsi
 !/test_windows_ocr.py
 !/test_mac.py
+!/test_upgrade.py

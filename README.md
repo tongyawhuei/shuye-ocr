@@ -2,7 +2,7 @@
 
 **Turn scanned books into editable, illustrated documents on your own computer.**
 
-**[Download Windows x64 (.exe)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Windows-x64.exe)　·　[Download Mac Apple silicon (.dmg)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Mac-arm64.dmg)**
+**[Download Windows x64 (.exe)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.3/Shuye-OCR-1.1.3-Windows-x64.exe)　·　[Download Mac Apple silicon (.dmg)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.3/Shuye-OCR-1.1.3-Mac-arm64.dmg)**
 
 [English guide](#getting-started) · [简体中文说明](#中文说明) · [Release notes](https://github.com/tongyawhuei/shuye-ocr/releases/latest)
 
@@ -62,7 +62,7 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 **书页研读可以在自己的电脑上把扫描书整理成可编辑、带插图的文档。**
 
-**[下载 Windows x64 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Windows-x64.exe)　·　[下载苹果芯片 Mac 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Mac-arm64.dmg)**
+**[下载 Windows x64 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.3/Shuye-OCR-1.1.3-Windows-x64.exe)　·　[下载苹果芯片 Mac 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.3/Shuye-OCR-1.1.3-Mac-arm64.dmg)**
 
 [版本说明](https://github.com/tongyawhuei/shuye-ocr/releases/latest) · [返回英文说明](#shuye-ocr)
 
@@ -124,3 +124,15 @@ GitHub 只构建和测试 Windows。Mac 在本机运行 `python3 test_mac.py`，
 
 Publish both verified installers and SHA256SUMS.txt together only after both platforms pass on the same commit. GitHub Actions does not publish releases.
 同一提交的双平台测试都通过后，再统一发布两个安装包和校验清单。GitHub 自动测试不会单独发布新版。
+
+### v1.1.3 · Upgrading / 升级与恢复
+
+Mac loads model weights sequentially while retaining GPU inference. On Mac, a stalled MinerU process with no CPU or output changes for over 75 seconds can be restarted. Both platforms retry a timeout on the first missing page up to three times. If the retry limit is reached, check the job log before resuming.
+
+Pause active jobs, save edits, quit the service, and copy the entire desktop library (paths above) to a separate backup. Replace the Mac app in Applications or run the Windows installer over the existing installation as the same user. Reopen twice and check books, original scans, corrections, reviewed pages and exports before resuming. If anything differs, quit, preserve both copies, reinstall the previous version and restore the backup into an empty library. Never merge by overwriting a live library.
+
+Mac 顺序加载模型权重，保留 GPU 推理。MinerU 的 CPU 用时和输出同时超过 75 秒无变化时，Mac 版可提前判定卡顿。两平台超时后都从第一张缺页开始，最多单页重试三次。仍未完成时查阅任务日志，再点继续。
+
+升级前先保存校改，暂停任务，退出服务，把上文桌面版书库整个复制到独立位置。使用同一系统账户，Mac 替换应用程序里的 Shuye OCR，Windows 运行新版安装程序覆盖原安装位置。重开两次，核对书目、原书、逐页文字、修订历史、已核标记、插图及历次导出，再继续未完任务。如有差异，退出并保留两份数据，装回原版，将备份还原到空书库。不要覆盖运行中的书库。工作室本地服务使用独立的“本地书库”目录，安装桌面版不会自动迁移它。工作室版应单独备份并升级程序，沿用原数据目录。
+
+Upgrade regression tests use synthetic PDFs and disposable profiles. For test_mac.py place the official v1.1.2 Apple silicon DMG in dist/verified-v1.1.2/. Windows CI obtains the previous installer from the v1.1.2 release. Both hashes are pinned in test_upgrade.py.

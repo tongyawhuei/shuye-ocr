@@ -72,12 +72,21 @@ def check(tmp, out, source):
     mount.mkdir()
     app = tmp / "Applications/Shuye OCR.app"
     app.parent.mkdir()
-    run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, dmg)
-    try:
-        run("ditto", mount / app.name, app)
-    finally:
-        run("hdiutil", "detach", mount)
-    run("codesign", "--verify", "--deep", "--strict", app)
+    import test_upgrade as upgrade
+    old = ROOT / "dist/verified-v1.1.2/Shuye-OCR-1.1.2-Mac-arm64.dmg"
+    assert upgrade.digest(old) == upgrade.OLD["dmg"]
+
+    def install(previous):
+        image = old if previous else dmg
+        run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, image)
+        try:
+            if app.exists():
+                shutil.rmtree(app)
+            run("ditto", mount / app.name, app)
+        finally:
+            run("hdiutil", "detach", mount)
+        run("codesign", "--verify", "--deep", "--strict", app)
+
     home = tmp / "home"
     data = home / "Library/Application Support/Shuye OCR"
     work = data / "runtime-1.1"
@@ -94,7 +103,10 @@ def check(tmp, out, source):
     shutil.copyfile(CODEX / "tools/mineru/state/config.yaml", work / ".state/config.yaml")
     env.update(SHUYE_WORK=str(work), SHUYE_DATA=str(data / "library"),
                MINERU_HOME=str(work / ".state"), HF_HUB_OFFLINE="1")
+    env.update(HOME=str(home), BROWSER="/usr/bin/true")
+    upgrade.upgrade(tmp, resources, env, install)
     launch(app, home, env)
+    env.update(HOME=str(Path.home()), SHUYE_DATA=str(tmp / "clean-library"))
     env["SHUYE_TEST_RESOURCES"] = str(resources)
     run(work / ".reader/bin/python", "-B", build / "test_windows_ocr.py",
         "--read", cwd=tmp, env=env)
