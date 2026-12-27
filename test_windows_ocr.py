@@ -32,6 +32,33 @@ def install_and_test(work):
         MINERU_HOME=str(work / ".state"),
         PATH=str(desktop.PY.parent) + os.pathsep + os.environ["PATH"],
     )
+    if os.getenv("GITHUB_ACTIONS") != "true":
+        raise RuntimeError("Run the installer overwrite test only on a disposable CI runner")
+    old = tmp / "old.exe"
+    subprocess.run(["curl.exe", "-fsSL", "--retry", "3",
+                    "https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Windows-x64.exe",
+                    "-o", old], check=True)
+    assert upgrade.digest(old) == upgrade.OLD["exe"]
+    candidate = ROOT.parent.parent / "dist/Shuye-OCR-1.1.3-Windows-x64.exe"
+    # NSIS /D= must be last and unquoted. Avoid subprocess quoting the switch.
+    target = tmp / "UpgradeShuye"
+    assert " " not in str(target)
+
+    def apply_installer(path):
+        subprocess.run([path, "/S", "/D=" + str(target)], check=True, timeout=120)
+        assert (target / "desktop.py").is_file() and (target / "engine.py").is_file(), target
+
+    apply_installer(old)
+    assert upgrade.digest(target / "engine.py") != upgrade.digest(ROOT / "engine.py")
+    print("Verified old installation before OCR setup", flush=True)
+
+    def install(previous):
+        if previous:
+            (work / "ready").write_text(str(target / "python/python.exe"), encoding="utf8")
+        else:
+            apply_installer(candidate)
+            assert upgrade.digest(target / "engine.py") == upgrade.digest(ROOT / "engine.py")
+
     subprocess.run(desktop.setup_command(), check=True, cwd=work)
     font = work / "font.otf"
     subprocess.run([
@@ -46,21 +73,6 @@ def install_and_test(work):
         work / ".reader/Scripts/python.exe", "-u", Path(__file__).resolve(), "--read"
     ], cwd=work, check=True)
 
-    if os.getenv("GITHUB_ACTIONS") != "true":
-        raise RuntimeError("Run the installer overwrite test only on a disposable CI runner")
-    old = tmp / "old.exe"
-    subprocess.run(["curl.exe", "-fsSL", "--retry", "3",
-                    "https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.2/Shuye-OCR-1.1.2-Windows-x64.exe",
-                    "-o", old], check=True)
-    assert upgrade.digest(old) == upgrade.OLD["exe"]
-    candidate = ROOT.parent.parent / "dist/Shuye-OCR-1.1.3-Windows-x64.exe"
-    target = tmp / "Programs/Shuye OCR"
-    def install(previous):
-        subprocess.run([old if previous else candidate, "/S", "/D=" + str(target)], check=True)
-        if previous:
-            (work / "ready").write_text(str(target / "python/python.exe"), encoding="utf8")
-        else:
-            assert upgrade.digest(target / "engine.py") == upgrade.digest(ROOT / "engine.py")
     env = dict(os.environ, LOCALAPPDATA=str(tmp), SHUYE_DATA=str(work.parent / "library"))
     upgrade.upgrade(tmp, target, env, install)
 
