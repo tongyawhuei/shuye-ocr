@@ -2,7 +2,7 @@
 
 **Turn scanned books into editable, illustrated documents on your own computer.**
 
-**[Download Windows x64 (.exe)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.3/Shuye-OCR-1.1.3-Windows-x64.exe)　·　[Download Mac Apple silicon (.dmg)](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.3/Shuye-OCR-1.1.3-Mac-arm64.dmg)**
+**[Download the latest stable installers · 下载最新稳定版安装包](https://github.com/tongyawhuei/shuye-ocr/releases/latest)**
 
 [English guide](#getting-started) · [简体中文说明](#中文说明) · [Release notes](https://github.com/tongyawhuei/shuye-ocr/releases/latest)
 
@@ -62,7 +62,7 @@ The [MIT license](LICENSE) covers Shuye's original code. [MinerU](https://github
 
 **书页研读可以在自己的电脑上把扫描书整理成可编辑、带插图的文档。**
 
-**[下载 Windows x64 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.3/Shuye-OCR-1.1.3-Windows-x64.exe)　·　[下载苹果芯片 Mac 安装包](https://github.com/tongyawhuei/shuye-ocr/releases/download/v1.1.3/Shuye-OCR-1.1.3-Mac-arm64.dmg)**
+**[下载最新稳定版安装包（Windows x64 和苹果芯片 Mac）](https://github.com/tongyawhuei/shuye-ocr/releases/latest)**
 
 [版本说明](https://github.com/tongyawhuei/shuye-ocr/releases/latest) · [返回英文说明](#shuye-ocr)
 
