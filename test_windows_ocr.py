@@ -133,5 +133,19 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--read"]:
         read_pages()
     else:
-        with tempfile.TemporaryDirectory() as tmp:
-            install_and_test(Path(tmp))
+        if os.getenv("GITHUB_ACTIONS") != "true" or os.name != "nt":
+            raise RuntimeError("Installer test requires a disposable Windows runner")
+        # Edge inherits the launcher's LOCALAPPDATA and may keep its cache open.
+        # Own only our test files. The hosted runner disposes of its browser profile.
+        tmp = Path(tempfile.mkdtemp(prefix="ShuyeCI-", dir=os.environ["RUNNER_TEMP"]))
+        try:
+            install_and_test(tmp)
+        finally:
+            for name in ("Shuye OCR", "UpgradeShuye", "backup"):
+                directory = tmp / name
+                if directory.exists():
+                    shutil.rmtree(directory)
+            (tmp / ".upgrade-test").unlink(missing_ok=True)
+            (tmp / "old.exe").unlink(missing_ok=True)
+            if not any(tmp.iterdir()):
+                tmp.rmdir()
