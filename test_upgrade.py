@@ -41,7 +41,9 @@ def exercise(root, phase):
     from docx import Document
 
     lib = e.DATA
-    assert e.B == root and lib.parent.joinpath(".upgrade-test").is_file()
+    assert e.B.samefile(root), (e.B, root)
+    assert lib.samefile(Path(os.environ["SHUYE_DATA"])), lib
+    assert (lib.parent / ".upgrade-test").is_file(), lib
     studio = lib.name == "本地书库"
     if phase == "seed":
         assert not list(lib.iterdir())

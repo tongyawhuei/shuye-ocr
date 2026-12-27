@@ -22,7 +22,8 @@ def install_and_test(work):
     import test_upgrade as upgrade
 
     assert desktop.ROOT == ROOT
-    tmp = work
+    # Expand Windows 8.3 aliases before writing the launcher ready stamp.
+    tmp = work.resolve(strict=True)
     work = tmp / "Shuye OCR/runtime-1.1"
     work.mkdir(parents=True)
     os.environ.update(
